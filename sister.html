@@ -179,6 +179,315 @@
     .hidden-force {
       opacity: 0 !important;
     }
+
+    /* ================== 底部极简毛玻璃 2 按钮（钢琴曲 + 换色） ================== */
+    #control-dock {
+      position: fixed;
+      z-index: 20;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+      transform: translate3d(-50%, 0, 0);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(14, 12, 24, 0.44);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.36),
+        0 0 20px var(--title-glow-2, rgba(255, 118, 174, 0.18));
+      transition: opacity 0.6s ease, box-shadow 0.8s ease;
+    }
+
+    #control-dock.dock-hidden {
+      display: none !important;
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: rgba(255, 245, 250, 0.92);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.18s ease, color 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.95);
+    }
+
+    .dock-btn:hover {
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .dock-btn.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    /* 钢琴播放音浪微动 */
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      width: 13px;
+      justify-content: center;
+    }
+
+    .music-bars span {
+      display: block;
+      width: 2px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--title-color, #fff2f7);
+      transition: height 0.25s ease;
+    }
+
+    .music-bars span:nth-child(2) { height: 9px; }
+    .music-bars span:nth-child(3) { height: 6px; }
+
+    #btn-music.active .music-bars span {
+      animation: musicWave 0.9s ease-in-out infinite alternate;
+    }
+    #btn-music.active .music-bars span:nth-child(1) { animation-delay: 0.0s; }
+    #btn-music.active .music-bars span:nth-child(2) { animation-delay: 0.22s; }
+    #btn-music.active .music-bars span:nth-child(3) { animation-delay: 0.44s; }
+
+    @keyframes musicWave {
+      0% { height: 3px; opacity: 0.65; }
+      100% { height: 12px; opacity: 1; }
+    }
+
+    /* 当前主题呼吸光点 */
+    .theme-orb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--theme-orb, #ff9ec4);
+      box-shadow: 0 0 10px var(--theme-orb, #ff9ec4);
+      transition: background 0.5s ease, box-shadow 0.5s ease;
+      flex-shrink: 0;
+    }
+
+    /* 轻量一次性引导提示（4.5秒后自动淡出，不留杂乱文字） */
+    #longpress-hint {
+      position: fixed;
+      z-index: 18;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+      transform: translate3d(-50%, 6px, 0);
+      pointer-events: none;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      padding-left: 0.16em;
+      color: rgba(255, 244, 250, 0.72);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    #longpress-hint.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    /* 长按充能星光涟漪环 */
+    #press-ring {
+      position: fixed;
+      z-index: 25;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate3d(-50%, -50%, 0) scale(0.35);
+      border: 1.5px solid var(--title-color, #fff2f7);
+      box-shadow: 0 0 22px var(--title-glow-1, rgba(255, 162, 202, 0.85));
+      opacity: 0;
+      transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    #press-ring.charging {
+      opacity: 0.88;
+      transform: translate3d(-50%, -50%, 0) scale(1.18);
+    }
+
+    /* ================== 3D 星海回忆画廊（长按召唤） ================== */
+    #memory-gallery {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      perspective: 1100px;
+      overflow: hidden;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #memory-gallery.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gallery-stage {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+
+    .memory-card {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: clamp(148px, 38vw, 212px);
+      padding: 9px 9px 14px 9px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 245, 250, 0.09));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.45),
+        0 0 26px var(--title-glow-2, rgba(255, 118, 174, 0.32)),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform, opacity;
+      transition: box-shadow 0.35s ease;
+    }
+
+    .memory-card:hover {
+      box-shadow:
+        0 22px 48px rgba(0, 0, 0, 0.52),
+        0 0 36px var(--title-glow-1, rgba(255, 162, 202, 0.56)),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .memory-frame {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 9px;
+      overflow: hidden;
+      background: rgba(16, 12, 26, 0.5);
+      position: relative;
+    }
+
+    .memory-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .memory-caption {
+      margin-top: 10px;
+      text-align: center;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", serif;
+      font-size: clamp(11px, 3vw, 13px);
+      letter-spacing: 0.14em;
+      padding-left: 0.14em;
+      color: rgba(255, 246, 252, 0.94);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gallery-subhint {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+      transform: translate3d(-50%, 0, 0);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      padding-left: 0.18em;
+      color: rgba(255, 244, 250, 0.65);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* 单张合照放大特写灯箱 */
+    #photo-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(6, 4, 14, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    #photo-lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-card {
+      width: min(84vw, 390px);
+      padding: 14px 14px 20px 14px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 245, 250, 0.10));
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.6),
+        0 0 42px var(--title-glow-1, rgba(255, 162, 202, 0.45));
+      transform: scale(0.90);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #photo-lightbox.open .lightbox-card {
+      transform: scale(1.0);
+    }
+
+    .lightbox-card img {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .lightbox-caption {
+      margin-top: 14px;
+      text-align: center;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", serif;
+      font-size: 16px;
+      letter-spacing: 0.18em;
+      padding-left: 0.18em;
+      color: #fff6fa;
+      text-shadow: 0 0 14px var(--title-glow-1, rgba(255, 162, 202, 0.72));
+    }
   </style>
 </head>
 <body>
@@ -195,6 +504,36 @@
 
   <div id="secret-whisper" aria-hidden="true">
     <div class="secret-line" id="secret-line">愿你永远自由，一直闪闪发光</div>
+  </div>
+
+  <!-- 3D 星海回忆画廊（长按屏幕 0.6 秒召唤） -->
+  <div id="memory-gallery" aria-hidden="true">
+    <div class="gallery-stage" id="gallery-stage"></div>
+    <div class="gallery-subhint">左右滑动翻阅 · 点击放大 · 长按返回圣诞树</div>
+  </div>
+
+  <!-- 单张合照放大特写 -->
+  <div id="photo-lightbox" aria-hidden="true">
+    <div class="lightbox-card">
+      <img id="lightbox-img" alt="">
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <div id="press-ring" aria-hidden="true"></div>
+  <div id="longpress-hint" aria-hidden="true">长按屏幕 · 点亮专属星海画廊</div>
+
+  <!-- 底部极简毛玻璃 2 按钮：钢琴曲 + 换色 -->
+  <div id="control-dock">
+    <button type="button" class="dock-btn" id="btn-music" aria-label="钢琴曲">
+      <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span id="btn-music-label">钢琴曲</span>
+    </button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button type="button" class="dock-btn" id="btn-theme" aria-label="换色">
+      <span class="theme-orb" aria-hidden="true"></span>
+      <span>换色</span>
+    </button>
   </div>
 
   <script>
@@ -398,6 +737,8 @@
       else if (reqTheme === 'yellow' || reqTheme === 'gold' || reqTheme === '4') targetThemeIndex = 3;
       else if (reqTheme === 'pink' || reqTheme === 'sakura' || reqTheme === '5') targetThemeIndex = 4;
 
+      const THEME_ORBS = ['#72caff', '#4fe0a6', '#d87cff', '#ffd052', '#ff96c0'];
+
       function applyGreetingTheme(theme) {
         const root = document.documentElement.style;
         root.setProperty('--title-color', theme.css.title);
@@ -405,6 +746,10 @@
         root.setProperty('--title-glow-1', theme.css.glow1);
         root.setProperty('--title-glow-2', theme.css.glow2);
         root.setProperty('--line-color', theme.css.line);
+        const idx = THEMES.indexOf(theme);
+        if (idx >= 0) {
+          root.setProperty('--theme-orb', THEME_ORBS[idx]);
+        }
       }
 
       // 当前插值主题（用于平滑换色过渡）
@@ -431,24 +776,53 @@
       }
 
       // =========================================================================
-      // 3. 离线 Web Audio 冰晶八音盒与星铃音效引擎（零外部音频文件）
+      // 3. 音乐厅三角钢琴独奏引擎：《Merry Christmas, Mr. Lawrence》（纯钢琴，零外部文件）
       // =========================================================================
       const SoundEngine = (function () {
         let ctx = null;
         let master = null;
-        let delayNode = null;
-        let feedbackGain = null;
+        let dryBus = null;
+        let reverbNode = null;
+        let wetGain = null;
+        let noiseBuffer = null;
         let enabled = false;
-        let noteTimer = null;
-        let noteIdx = 0;
+        let stepTimer = null;
+        let stepIdx = 0;
 
-        // 空灵冬日八音盒音阶（D大调 / Lydian 晶莹感）
-        const melody = [
-          587.33, 739.99, 880.00, 1174.66, 1108.73, 880.00, 739.99, 659.25,
-          587.33, 880.00, 1174.66, 1318.51, 1174.66, 987.77, 880.00, 739.99,
-          493.88, 739.99, 987.77, 1174.66, 1108.73, 987.77, 880.00, 739.99,
-          659.25, 880.00, 1108.73, 1318.51, 1479.98, 1174.66, 880.00, 0
-        ];
+        const musicBtnEl = document.getElementById('btn-music');
+        const musicLabelEl = document.getElementById('btn-music-label');
+
+        function syncMusicUI() {
+          if (!musicBtnEl) return;
+          musicBtnEl.classList.toggle('active', enabled);
+          if (musicLabelEl) {
+            musicLabelEl.textContent = enabled ? '演奏中' : '钢琴曲';
+          }
+        }
+
+        function midiToFreq(midi) {
+          return 440.0 * Math.pow(2.0, (midi - 69) / 12.0);
+        }
+
+        // 生成温暖的音乐厅立体声脉冲响应（Convolver Reverb）
+        function createConcertHallIR(audioCtx, duration) {
+          const rate = audioCtx.sampleRate;
+          const length = Math.floor(rate * duration);
+          const ir = audioCtx.createBuffer(2, length, rate);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = ir.getChannelData(ch);
+            let lp = 0;
+            for (let i = 0; i < length; i++) {
+              const t = i / length;
+              const env = Math.pow(1.0 - t, 2.75) * (1.0 - Math.exp(-i / (rate * 0.015)));
+              const white = Math.random() * 2 - 1;
+              // 高频自然吸收，模拟木质音乐厅暖声
+              lp = lp * 0.72 + white * 0.28;
+              data[i] = lp * env;
+            }
+          }
+          return ir;
+        }
 
         function ensureContext() {
           if (ctx) {
@@ -461,73 +835,248 @@
           if (!AudioCtx) return false;
           ctx = new AudioCtx();
 
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -16;
+          comp.knee.value = 18;
+          comp.ratio.value = 3.2;
+          comp.attack.value = 0.01;
+          comp.release.value = 0.22;
+
           master = ctx.createGain();
           master.gain.value = 0.0001;
 
-          // 柔和空间延迟回声（模拟冰雪礼堂混响）
-          delayNode = ctx.createDelay(1.0);
-          delayNode.delayTime.value = 0.34;
-          feedbackGain = ctx.createGain();
-          feedbackGain.gain.value = 0.32;
+          dryBus = ctx.createGain();
+          dryBus.gain.value = 0.74;
 
-          const filter = ctx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.value = 2800;
+          reverbNode = ctx.createConvolver();
+          reverbNode.buffer = createConcertHallIR(ctx, 2.5);
+          wetGain = ctx.createGain();
+          wetGain.gain.value = 0.42;
 
+          // 极短琴槌击弦噪声缓冲（模拟真实羊毛琴槌质感）
+          const nLen = Math.floor(ctx.sampleRate * 0.025);
+          noiseBuffer = ctx.createBuffer(1, nLen, ctx.sampleRate);
+          const nData = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < nLen; i++) {
+            nData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nLen, 3.0);
+          }
+
+          dryBus.connect(comp);
+          dryBus.connect(reverbNode);
+          reverbNode.connect(wetGain);
+          wetGain.connect(comp);
+          comp.connect(master);
           master.connect(ctx.destination);
-          master.connect(delayNode);
-          delayNode.connect(filter);
-          filter.connect(feedbackGain);
-          feedbackGain.connect(delayNode);
-          filter.connect(ctx.destination);
           return true;
         }
 
-        function playBell(freq, gainVal, dur) {
-          if (!ctx || !enabled || freq <= 0) return;
-          const now = ctx.currentTime;
+        // 单音三角钢琴发声（多泛音拉伸调音 + 动态低通滤波器衰减 + 琴槌击弦瞬态）
+        function playPianoNote(midi, velocity, dur, startOffset) {
+          if (!ctx || !enabled || !midi) return;
+          const now = ctx.currentTime + (startOffset || 0);
+          const f = midiToFreq(midi);
+          const vel = clamp(velocity || 0.55, 0.12, 1.0);
+          const hold = dur || 2.4;
 
-          const osc1 = ctx.createOscillator();
-          const osc2 = ctx.createOscillator();
+          // 力度响应低通滤波器：起音明亮，余韵逐渐温润柔和（真实钢琴物理特征）
+          const lpf = ctx.createBiquadFilter();
+          lpf.type = 'lowpass';
+          const brightCut = Math.min(9500, f * (2.6 + 5.2 * vel));
+          const warmCut = Math.max(360, f * 1.45);
+          lpf.frequency.setValueAtTime(brightCut, now);
+          lpf.frequency.exponentialRampToValueAtTime(warmCut, now + Math.min(hold * 0.75, 1.8));
+          lpf.Q.value = 0.7;
+
           const env = ctx.createGain();
-
-          osc1.type = 'sine';
-          osc1.frequency.setValueAtTime(freq, now);
-
-          // 泛音（冰晶质感）
-          osc2.type = 'triangle';
-          osc2.frequency.setValueAtTime(freq * 2.0, now);
-
-          const overtoneGain = ctx.createGain();
-          overtoneGain.gain.setValueAtTime(0.16, now);
-          overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.45);
-
+          const peak = vel * (midi < 55 ? 0.24 : 0.18);
           env.gain.setValueAtTime(0.0001, now);
-          env.gain.linearRampToValueAtTime(gainVal, now + 0.015);
-          env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          env.gain.linearRampToValueAtTime(peak, now + 0.009);
+          env.gain.exponentialRampToValueAtTime(peak * 0.44, now + 0.22);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + hold);
 
-          osc1.connect(env);
-          osc2.connect(overtoneGain);
-          overtoneGain.connect(env);
-          env.connect(master);
+          // 3 层钢琴泛音弦（基音 + 二次谐波微失谐 + 三次谐波快衰减）
+          const osc1 = ctx.createOscillator();
+          osc1.type = 'triangle';
+          osc1.frequency.setValueAtTime(f, now);
 
-          osc1.start(now);
-          osc2.start(now);
-          osc1.stop(now + dur + 0.05);
-          osc2.stop(now + dur + 0.05);
+          const osc2 = ctx.createOscillator();
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(f * 2.0006, now);
+          const g2 = ctx.createGain();
+          g2.gain.setValueAtTime(0.42, now);
+          g2.gain.exponentialRampToValueAtTime(0.05, now + hold * 0.55);
+
+          const osc3 = ctx.createOscillator();
+          osc3.type = 'sine';
+          osc3.frequency.setValueAtTime(f * 3.0018, now);
+          const g3 = ctx.createGain();
+          g3.gain.setValueAtTime(0.16 * vel, now);
+          g3.gain.exponentialRampToValueAtTime(0.004, now + hold * 0.30);
+
+          // 极轻羊毛琴槌敲击质感
+          if (noiseBuffer) {
+            const hammer = ctx.createBufferSource();
+            hammer.buffer = noiseBuffer;
+            const hFilter = ctx.createBiquadFilter();
+            hFilter.type = 'bandpass';
+            hFilter.frequency.value = Math.min(3200, f * 3.2);
+            hFilter.Q.value = 1.4;
+            const hGain = ctx.createGain();
+            hGain.gain.setValueAtTime(vel * 0.045, now);
+            hammer.connect(hFilter);
+            hFilter.connect(hGain);
+            hGain.connect(lpf);
+            hammer.start(now);
+          }
+
+          osc1.connect(lpf);
+          osc2.connect(g2); g2.connect(lpf);
+          osc3.connect(g3); g3.connect(lpf);
+          lpf.connect(env);
+          env.connect(dryBus);
+
+          const stopAt = now + hold + 0.06;
+          osc1.start(now); osc2.start(now); osc3.start(now);
+          osc1.stop(stopAt); osc2.stop(stopAt); osc3.stop(stopAt);
         }
 
-        function scheduleMelody() {
+        // 《Merry Christmas, Mr. Lawrence》音乐会纯钢琴编曲（D小调/F大调经典 Bbmaj7 - C - Dm7 - Am7）
+        // 每步为八分音符（~305ms），每项：{ bass, rh, vel, dur }
+        const SCORE = [
+          // === 前奏：晶莹空灵的标志性五声音阶织体（4小节） ===
+          { bass: [46, 53], rh: [69], vel: 0.42, dur: 2.2 },
+          { bass: [57],     rh: [74], vel: 0.46, dur: 1.6 },
+          { bass: [60],     rh: [76], vel: 0.48, dur: 1.6 },
+          { bass: [],       rh: [74], vel: 0.42, dur: 1.6 },
+          { bass: [53],     rh: [69], vel: 0.44, dur: 1.8 },
+          { bass: [57],     rh: [74], vel: 0.46, dur: 1.6 },
+          { bass: [62],     rh: [76], vel: 0.50, dur: 1.6 },
+          { bass: [],       rh: [74], vel: 0.40, dur: 1.6 },
+
+          { bass: [48, 55], rh: [67], vel: 0.44, dur: 2.2 },
+          { bass: [60],     rh: [72], vel: 0.46, dur: 1.6 },
+          { bass: [62],     rh: [74], vel: 0.48, dur: 1.6 },
+          { bass: [],       rh: [72], vel: 0.42, dur: 1.6 },
+          { bass: [55],     rh: [67], vel: 0.44, dur: 1.8 },
+          { bass: [60],     rh: [72], vel: 0.46, dur: 1.6 },
+          { bass: [64],     rh: [74], vel: 0.48, dur: 1.6 },
+          { bass: [],       rh: [72], vel: 0.40, dur: 1.6 },
+
+          { bass: [50, 57], rh: [69], vel: 0.46, dur: 2.4 },
+          { bass: [62],     rh: [74], vel: 0.50, dur: 1.8 },
+          { bass: [65],     rh: [76], vel: 0.52, dur: 1.8 },
+          { bass: [],       rh: [74], vel: 0.44, dur: 1.6 },
+          { bass: [57],     rh: [69], vel: 0.46, dur: 1.8 },
+          { bass: [62],     rh: [74], vel: 0.48, dur: 1.6 },
+          { bass: [64],     rh: [77], vel: 0.54, dur: 1.8 },
+          { bass: [],       rh: [76], vel: 0.46, dur: 1.8 },
+
+          { bass: [45, 52], rh: [74], vel: 0.48, dur: 2.4 },
+          { bass: [57],     rh: [72], vel: 0.46, dur: 1.8 },
+          { bass: [60],     rh: [69], vel: 0.46, dur: 1.8 },
+          { bass: [],       rh: [67], vel: 0.42, dur: 1.8 },
+          { bass: [52],     rh: [69], vel: 0.46, dur: 2.2 },
+          { bass: [57],     rh: [],   vel: 0.36, dur: 1.8 },
+          { bass: [60],     rh: [72], vel: 0.48, dur: 1.8 },
+          { bass: [],       rh: [74], vel: 0.50, dur: 1.8 },
+
+          // === 主旋律 A 段：抒情深邃的经典歌唱主题（8小节） ===
+          // Bar 1: Bbmaj7
+          { bass: [46, 53], rh: [74, 65], vel: 0.66, dur: 2.8 },
+          { bass: [57],     rh: [],       vel: 0.44, dur: 1.8 },
+          { bass: [60],     rh: [76],     vel: 0.62, dur: 1.8 },
+          { bass: [62],     rh: [74],     vel: 0.58, dur: 1.8 },
+          { bass: [53],     rh: [69],     vel: 0.64, dur: 2.2 },
+          { bass: [57],     rh: [],       vel: 0.44, dur: 1.8 },
+          { bass: [60],     rh: [67],     vel: 0.58, dur: 1.8 },
+          { bass: [],       rh: [69],     vel: 0.60, dur: 1.8 },
+          // Bar 2: C
+          { bass: [48, 55], rh: [72, 64], vel: 0.66, dur: 2.8 },
+          { bass: [60],     rh: [],       vel: 0.44, dur: 1.8 },
+          { bass: [62],     rh: [74],     vel: 0.64, dur: 1.8 },
+          { bass: [64],     rh: [72],     vel: 0.58, dur: 1.8 },
+          { bass: [55],     rh: [67],     vel: 0.62, dur: 2.2 },
+          { bass: [60],     rh: [],       vel: 0.44, dur: 1.8 },
+          { bass: [64],     rh: [69],     vel: 0.60, dur: 1.8 },
+          { bass: [],       rh: [72],     vel: 0.62, dur: 1.8 },
+          // Bar 3: Dm7
+          { bass: [50, 57], rh: [74, 65], vel: 0.70, dur: 2.8 },
+          { bass: [62],     rh: [],       vel: 0.46, dur: 1.8 },
+          { bass: [65],     rh: [76],     vel: 0.68, dur: 1.8 },
+          { bass: [64],     rh: [77],     vel: 0.72, dur: 2.0 },
+          { bass: [57],     rh: [76],     vel: 0.66, dur: 2.2 },
+          { bass: [62],     rh: [74],     vel: 0.62, dur: 1.8 },
+          { bass: [65],     rh: [72],     vel: 0.60, dur: 1.8 },
+          { bass: [],       rh: [69],     vel: 0.58, dur: 1.8 },
+          // Bar 4: Am7
+          { bass: [45, 52], rh: [67, 60], vel: 0.64, dur: 2.8 },
+          { bass: [57],     rh: [],       vel: 0.44, dur: 1.8 },
+          { bass: [60],     rh: [69],     vel: 0.62, dur: 2.2 },
+          { bass: [64],     rh: [],       vel: 0.44, dur: 1.8 },
+          { bass: [52],     rh: [72],     vel: 0.62, dur: 2.2 },
+          { bass: [57],     rh: [74],     vel: 0.64, dur: 2.0 },
+          { bass: [60],     rh: [76],     vel: 0.68, dur: 2.0 },
+          { bass: [],       rh: [74],     vel: 0.60, dur: 1.8 },
+
+          // === 主旋律 B 段：高八度星辉高潮后温柔回落（4小节） ===
+          // Bar 5: Bbmaj7 (高八度华彩)
+          { bass: [46, 53], rh: [81, 74], vel: 0.74, dur: 3.0 },
+          { bass: [57],     rh: [],       vel: 0.46, dur: 1.8 },
+          { bass: [62],     rh: [86],     vel: 0.76, dur: 2.4 },
+          { bass: [65],     rh: [88],     vel: 0.74, dur: 2.2 },
+          { bass: [53],     rh: [86],     vel: 0.70, dur: 2.4 },
+          { bass: [57],     rh: [81],     vel: 0.66, dur: 2.0 },
+          { bass: [62],     rh: [79],     vel: 0.64, dur: 2.0 },
+          { bass: [],       rh: [81],     vel: 0.66, dur: 2.0 },
+          // Bar 6: C
+          { bass: [48, 55], rh: [84, 76], vel: 0.72, dur: 3.0 },
+          { bass: [60],     rh: [],       vel: 0.46, dur: 1.8 },
+          { bass: [64],     rh: [86],     vel: 0.70, dur: 2.2 },
+          { bass: [67],     rh: [84],     vel: 0.66, dur: 2.0 },
+          { bass: [55],     rh: [79],     vel: 0.64, dur: 2.4 },
+          { bass: [60],     rh: [81],     vel: 0.62, dur: 2.0 },
+          { bass: [64],     rh: [79],     vel: 0.58, dur: 2.0 },
+          { bass: [],       rh: [76],     vel: 0.56, dur: 2.0 },
+          // Bar 7: Dm7
+          { bass: [50, 57], rh: [74, 65], vel: 0.66, dur: 3.2 },
+          { bass: [62],     rh: [],       vel: 0.44, dur: 1.8 },
+          { bass: [65],     rh: [76],     vel: 0.62, dur: 2.2 },
+          { bass: [69],     rh: [74],     vel: 0.58, dur: 2.2 },
+          { bass: [57],     rh: [72],     vel: 0.56, dur: 2.4 },
+          { bass: [62],     rh: [69],     vel: 0.52, dur: 2.2 },
+          { bass: [65],     rh: [67],     vel: 0.50, dur: 2.2 },
+          { bass: [],       rh: [65],     vel: 0.48, dur: 2.2 },
+          // Bar 8: Am7 -> 温柔留白收尾
+          { bass: [45, 52], rh: [69, 60], vel: 0.54, dur: 3.6 },
+          { bass: [57],     rh: [],       vel: 0.40, dur: 2.4 },
+          { bass: [60],     rh: [72],     vel: 0.48, dur: 2.6 },
+          { bass: [64],     rh: [],       vel: 0.36, dur: 2.2 },
+          { bass: [52],     rh: [74],     vel: 0.46, dur: 3.2 },
+          { bass: [],       rh: [],       vel: 0.30, dur: 1.6 },
+          { bass: [],       rh: [72],     vel: 0.40, dur: 2.6 },
+          { bass: [],       rh: [],       vel: 0.30, dur: 1.8 }
+        ];
+
+        function scheduleStep() {
           if (!enabled) return;
-          const freq = melody[noteIdx % melody.length];
-          noteIdx++;
-          if (freq > 0) {
-            playBell(freq, 0.14, 1.9);
-            if (noteIdx % 4 === 1) {
-              playBell(freq * 0.5, 0.07, 2.8);
+          const ev = SCORE[stepIdx % SCORE.length];
+          stepIdx++;
+
+          if (ev.bass && ev.bass.length) {
+            for (let i = 0; i < ev.bass.length; i++) {
+              playPianoNote(ev.bass[i], ev.vel * 0.72, ev.dur * 1.15, i * 0.014);
             }
           }
-          noteTimer = setTimeout(scheduleMelody, 470);
+          if (ev.rh && ev.rh.length) {
+            for (let j = 0; j < ev.rh.length; j++) {
+              playPianoNote(ev.rh[j], ev.vel * (j === 0 ? 1.0 : 0.78), ev.dur, j * 0.016);
+            }
+          }
+
+          // 模拟真人钢琴微呼吸弹性速度（Rubato）
+          const phraseEnd = (stepIdx % 8 === 0) ? 45 : 0;
+          const jitter = (Math.random() - 0.5) * 14;
+          stepTimer = setTimeout(scheduleStep, 308 + phraseEnd + jitter);
         }
 
         return {
@@ -538,41 +1087,256 @@
             const now = ctx.currentTime;
             if (enabled) {
               master.gain.cancelScheduledValues(now);
-              master.gain.setTargetAtTime(0.42, now, 0.15);
-              this.playShimmer(true);
-              if (!noteTimer) scheduleMelody();
+              master.gain.setTargetAtTime(0.82, now, 0.14);
+              if (!stepTimer) {
+                stepIdx = 0;
+                scheduleStep();
+              }
             } else {
               master.gain.cancelScheduledValues(now);
-              master.gain.setTargetAtTime(0.0001, now, 0.12);
-              if (noteTimer) {
-                clearTimeout(noteTimer);
-                noteTimer = null;
+              master.gain.setTargetAtTime(0.0001, now, 0.14);
+              if (stepTimer) {
+                clearTimeout(stepTimer);
+                stepTimer = null;
               }
             }
+            syncMusicUI();
             return enabled;
           },
           playShimmer(rising) {
             if (!enabled || !ctx) return;
-            const chord = rising
-              ? [880, 1174.66, 1479.98, 1760, 2349.32]
-              : [1760, 1479.98, 1174.66, 880, 739.99];
-            chord.forEach(function (f, idx) {
-              setTimeout(function () {
-                playBell(f, 0.08, 1.3);
-              }, idx * 55);
+            // 柔和钢琴高音区琶音点缀（与整体钢琴音色统一，无电子音）
+            const notes = rising ? [74, 77, 81, 86] : [86, 81, 77, 74];
+            notes.forEach(function (m, idx) {
+              playPianoNote(m, 0.32, 1.8, idx * 0.065);
             });
           },
           playFirework() {
-            if (!enabled || !ctx) return;
-            const tones = [1318.51, 1760, 2093.0, 2637.02];
-            tones.forEach(function (f, idx) {
-              setTimeout(function () {
-                playBell(f * (0.98 + Math.random() * 0.04), 0.05, 1.1);
-              }, idx * 35);
-            });
+            // 保持纯钢琴独奏纯净度，不再混入杂音
           }
         };
       })();
+
+      // =========================================================================
+      // 3.5 姐姐专属 3D 星海回忆画廊（顶部配置清单支持一键替换真实合照）
+      // =========================================================================
+      const MEMORIES = [
+        // 后续替换为真实合照时，只需把 src 改成图片路径，例如 'photos/01.jpg'
+        { src: null, demoType: 0, caption: '冬夜星河 · 01' },
+        { src: null, demoType: 1, caption: '一起看雪 · 02' },
+        { src: null, demoType: 2, caption: '温柔时光 · 03' },
+        { src: null, demoType: 3, caption: '闪闪发光 · 04' },
+        { src: null, demoType: 4, caption: '樱花冬韵 · 05' },
+        { src: null, demoType: 5, caption: '最好的姐姐 · 06' }
+      ];
+
+      // 生成高颜值离线冬日示范插画卡片（零外链，替换为真实照片后自动使用照片）
+      function renderDemoArtwork(type) {
+        const c = document.createElement('canvas');
+        c.width = 400;
+        c.height = 500;
+        const g = c.getContext('2d');
+
+        const palettes = [
+          ['#1a1033', '#5c285e', '#f59dc4', '#ffe9f3'],
+          ['#0b1c3a', '#1b4f82', '#7fd4ff', '#eef9ff'],
+          ['#2c1424', '#8f3a5b', '#ffb8d2', '#fff4f8'],
+          ['#241608', '#7d4d16', '#f7c552', '#fff6dc'],
+          ['#1c1230', '#6a3270', '#e498ff', '#faf0ff'],
+          ['#0e2426', '#216b62', '#82e6c8', '#effcf8']
+        ];
+        const pal = palettes[type % palettes.length];
+
+        // 梦幻渐变夜空
+        const bg = g.createLinearGradient(0, 0, 0, 500);
+        bg.addColorStop(0, pal[0]);
+        bg.addColorStop(0.58, pal[1]);
+        bg.addColorStop(1, pal[0]);
+        g.fillStyle = bg;
+        g.fillRect(0, 0, 400, 500);
+
+        // 柔光极光束
+        for (let i = 0; i < 4; i++) {
+          const rg = g.createRadialGradient(80 + i * 85, 160 + (i % 2) * 55, 10, 80 + i * 85, 160 + (i % 2) * 55, 150);
+          rg.addColorStop(0, pal[2] + '55');
+          rg.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = rg;
+          g.fillRect(0, 0, 400, 500);
+        }
+
+        // 月亮 / 柔光圆晕
+        const moonX = 110 + (type * 57) % 180;
+        const moonY = 125 + (type * 29) % 70;
+        const mg = g.createRadialGradient(moonX, moonY, 6, moonX, moonY, 85);
+        mg.addColorStop(0, pal[3]);
+        mg.addColorStop(0.28, pal[2] + 'aa');
+        mg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = mg;
+        g.beginPath();
+        g.arc(moonX, moonY, 85, 0, Math.PI * 2);
+        g.fill();
+
+        // 远山雪影
+        g.fillStyle = pal[0] + 'cc';
+        g.beginPath();
+        g.moveTo(0, 500);
+        g.lineTo(0, 365);
+        g.quadraticCurveTo(110, 305 + (type % 3) * 18, 220, 355);
+        g.quadraticCurveTo(320, 395, 400, 330);
+        g.lineTo(400, 500);
+        g.closePath();
+        g.fill();
+
+        // 剪影小圣诞树 / 温馨小屋轮廓
+        g.fillStyle = pal[3] + 'd8';
+        for (let s = 0; s < 38; s++) {
+          const sx = (s * 97 + type * 43) % 380 + 10;
+          const sy = (s * 61 + type * 31) % 320 + 18;
+          const sr = (s % 5 === 0) ? 2.4 : 1.2;
+          g.beginPath();
+          g.arc(sx, sy, sr, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // 绘制 3 枚精致六角雪花点缀
+        function drawFlake(cx, cy, r) {
+          g.save();
+          g.translate(cx, cy);
+          g.strokeStyle = pal[3] + 'cc';
+          g.lineWidth = 1.5;
+          for (let k = 0; k < 6; k++) {
+            g.rotate(Math.PI / 3);
+            g.beginPath();
+            g.moveTo(0, 0);
+            g.lineTo(0, -r);
+            g.moveTo(0, -r * 0.52);
+            g.lineTo(r * 0.25, -r * 0.72);
+            g.moveTo(0, -r * 0.52);
+            g.lineTo(-r * 0.25, -r * 0.72);
+            g.stroke();
+          }
+          g.restore();
+        }
+        drawFlake(85 + (type * 41) % 70, 235, 16);
+        drawFlake(295 - (type * 23) % 60, 145, 13);
+        drawFlake(220, 295, 20);
+
+        // 照片角标（柔和示范水印，换真实合照后自动消失）
+        g.fillStyle = 'rgba(255,255,255,0.62)';
+        g.font = '300 16px Georgia, serif';
+        g.textAlign = 'center';
+        g.fillText('MEMORY · 0' + (type + 1), 200, 442);
+        g.font = '300 12px "PingFang SC", sans-serif';
+        g.fillStyle = 'rgba(255,255,255,0.48)';
+        g.fillText('（可替换为与姐姐的真实合照）', 200, 468);
+
+        return c.toDataURL('image/png');
+      }
+
+      const galleryEl = document.getElementById('memory-gallery');
+      const galleryStageEl = document.getElementById('gallery-stage');
+      const lightboxEl = document.getElementById('photo-lightbox');
+      const lightboxImgEl = document.getElementById('lightbox-img');
+      const lightboxCaptionEl = document.getElementById('lightbox-caption');
+      const controlDockEl = document.getElementById('control-dock');
+      const longpressHintEl = document.getElementById('longpress-hint');
+      const pressRingEl = document.getElementById('press-ring');
+
+      if (params.get('record') === '1') {
+        controlDockEl.classList.add('dock-hidden');
+      }
+
+      let galleryOpen = false;
+      let galleryAngle = 0;
+      let galleryVel = 0;
+      let galleryDragging = false;
+      let galleryDragMoved = false;
+      let galleryLastX = 0;
+      let galleryPressTimer = null;
+      let galleryLongPressed = false;
+      let hintShownOnce = false;
+      const memoryCardEls = [];
+
+      function buildMemoryCards() {
+        galleryStageEl.innerHTML = '';
+        memoryCardEls.length = 0;
+        MEMORIES.forEach(function (item, idx) {
+          const imgSrc = item.src || renderDemoArtwork(item.demoType);
+          const card = document.createElement('div');
+          card.className = 'memory-card';
+          card.innerHTML =
+            '<div class="memory-frame"><img src="' + imgSrc + '" alt=""></div>' +
+            '<div class="memory-caption">' + item.caption + '</div>';
+
+          card.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            if (galleryDragMoved || galleryLongPressed) return;
+            openLightbox(imgSrc, item.caption);
+          });
+
+          galleryStageEl.appendChild(card);
+          memoryCardEls.push(card);
+        });
+      }
+
+      function openLightbox(src, caption) {
+        lightboxImgEl.src = src;
+        lightboxCaptionEl.textContent = caption;
+        lightboxEl.classList.add('open');
+        SoundEngine.playShimmer(true);
+      }
+
+      function closeLightbox() {
+        lightboxEl.classList.remove('open');
+      }
+
+      lightboxEl.addEventListener('click', closeLightbox);
+      buildMemoryCards();
+
+      function showPressRing(x, y) {
+        pressRingEl.style.left = x + 'px';
+        pressRingEl.style.top = y + 'px';
+        pressRingEl.classList.remove('charging');
+        void pressRingEl.offsetWidth;
+        pressRingEl.classList.add('charging');
+      }
+
+      function hidePressRing() {
+        pressRingEl.classList.remove('charging');
+      }
+
+      function updateGallery3D(dt) {
+        if (!galleryOpen) return;
+        if (!galleryDragging && !lightboxEl.classList.contains('open')) {
+          galleryAngle += dt * 0.24 + galleryVel;
+          galleryVel *= Math.exp(-dt * 4.5);
+        }
+
+        const n = memoryCardEls.length;
+        const isPortrait = viewH >= viewW;
+        const radiusX = isPortrait ? Math.min(viewW * 0.44, 195) : Math.min(viewW * 0.29, 360);
+        const radiusZ = isPortrait ? 190 : 280;
+
+        for (let i = 0; i < n; i++) {
+          const card = memoryCardEls[i];
+          const a = galleryAngle + (i / n) * Math.PI * 2;
+          const sinA = Math.sin(a);
+          const cosA = Math.cos(a);
+          const x = sinA * radiusX;
+          const z = (cosA - 1.0) * radiusZ;
+          const y = Math.sin(a * 2.0 + sceneTime * 0.8) * 10;
+          const rotY = sinA * 28;
+          const depthNorm = (cosA + 1.0) * 0.5; // 0(背面) -> 1(最前)
+          const scale = 0.66 + 0.36 * depthNorm;
+          const opacity = 0.34 + 0.66 * Math.pow(depthNorm, 1.25);
+
+          card.style.transform =
+            'translate3d(calc(-50% + ' + x.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px), ' + z.toFixed(1) + 'px) ' +
+            'rotateY(' + rotY.toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')';
+          card.style.opacity = opacity.toFixed(3);
+          card.style.zIndex = String(Math.round(depthNorm * 100));
+        }
+      }
 
       // =========================================================================
       // 4. WebGL 初始化与硬件能力自适应（兼容 iOS Safari / 微信 / 安卓 / 桌面）
@@ -1973,7 +2737,101 @@
         setTheme(targetThemeIndex + 1);
       }
 
+      function toggleGallery() {
+        if (mode === 'record') return;
+        closeLightbox();
+        hidePressRing();
+        longpressHintEl.classList.remove('show');
+        if (!galleryOpen) {
+          galleryOpen = true;
+          mode = 'interactive';
+          growthCurrent = 1.0;
+          interactiveScatterTarget = 1.0;
+          if (!textHidden) greetingEl.classList.add('visible');
+          galleryEl.classList.add('open');
+          updateGallery3D(0);
+          SoundEngine.playShimmer(true);
+        } else {
+          galleryOpen = false;
+          interactiveScatterTarget = 0.0;
+          galleryEl.classList.remove('open');
+          SoundEngine.playShimmer(false);
+        }
+      }
+
+      // 底部极简 2 按钮事件绑定（阻止冒泡以免误触发画布单击/长按）
+      document.getElementById('btn-music').addEventListener('click', function (e) {
+        e.stopPropagation();
+        SoundEngine.toggle();
+      });
+      document.getElementById('btn-theme').addEventListener('click', function (e) {
+        e.stopPropagation();
+        switchTheme();
+      });
+      controlDockEl.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+      controlDockEl.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+
+      // 画廊层左右滑动 + 长按关闭返回圣诞树
+      function startGalleryPointer(x, y) {
+        galleryDragging = true;
+        galleryDragMoved = false;
+        galleryLongPressed = false;
+        galleryLastX = x;
+        if (galleryPressTimer) clearTimeout(galleryPressTimer);
+        showPressRing(x, y);
+        galleryPressTimer = setTimeout(function () {
+          if (!galleryDragMoved && galleryDragging) {
+            galleryLongPressed = true;
+            toggleGallery();
+          }
+        }, 620);
+      }
+
+      function moveGalleryPointer(x) {
+        if (!galleryDragging) return;
+        const dx = x - galleryLastX;
+        if (Math.abs(dx) > 6) {
+          galleryDragMoved = true;
+          hidePressRing();
+          if (galleryPressTimer) { clearTimeout(galleryPressTimer); galleryPressTimer = null; }
+        }
+        galleryLastX = x;
+        galleryAngle += dx * 0.0085;
+        galleryVel = dx * 0.0022;
+      }
+
+      function endGalleryPointer() {
+        galleryDragging = false;
+        hidePressRing();
+        if (galleryPressTimer) { clearTimeout(galleryPressTimer); galleryPressTimer = null; }
+      }
+
+      galleryEl.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+        startGalleryPointer(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', function (e) {
+        if (galleryOpen && galleryDragging) moveGalleryPointer(e.clientX);
+      });
+      window.addEventListener('mouseup', function () {
+        if (galleryOpen && galleryDragging) endGalleryPointer();
+      });
+      galleryEl.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 1) {
+          startGalleryPointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      galleryEl.addEventListener('touchmove', function (e) {
+        if (e.touches.length === 1) {
+          moveGalleryPointer(e.touches[0].clientX);
+        }
+      }, { passive: true });
+      galleryEl.addEventListener('touchend', function () {
+        endGalleryPointer();
+      }, { passive: true });
+
       function toggleScatter() {
+        if (galleryOpen) return;
         if (mode === 'record' && recordFinished) {
           startCinematic(false);
           return;
@@ -1990,7 +2848,7 @@
         SoundEngine.playShimmer(interactiveScatterTarget > 0.5);
       }
 
-      // ---- PC 键鼠交互 ----
+      // ---- PC 键鼠交互（拖拽旋转 / 滚轮缩放 / 单击爆散 / 长按召唤3D星海画廊） ----
       let isDragging = false;
       let dragMoved = false;
       let lastPointerX = 0, lastPointerY = 0;
@@ -1999,18 +2857,31 @@
       let longPressTriggered = false;
 
       function onMouseDown(e) {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || galleryOpen) return;
         isDragging = true;
         dragMoved = false;
+        longPressTriggered = false;
         lastPointerX = e.clientX;
         lastPointerY = e.clientY;
+        if (longPressTimer) clearTimeout(longPressTimer);
+        showPressRing(e.clientX, e.clientY);
+        longPressTimer = setTimeout(function () {
+          if (!dragMoved && isDragging) {
+            longPressTriggered = true;
+            toggleGallery();
+          }
+        }, 620);
       }
 
       function onMouseMove(e) {
-        if (!isDragging) return;
+        if (!isDragging || galleryOpen) return;
         const dx = e.clientX - lastPointerX;
         const dy = e.clientY - lastPointerY;
-        if (Math.hypot(dx, dy) > 4) dragMoved = true;
+        if (Math.hypot(dx, dy) > 5) {
+          dragMoved = true;
+          hidePressRing();
+          if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+        }
         lastPointerX = e.clientX;
         lastPointerY = e.clientY;
 
@@ -2023,25 +2894,15 @@
       function onMouseUp() {
         if (!isDragging) return;
         isDragging = false;
-        if (!dragMoved) {
-          const now = performance.now();
-          if (now - lastTapTime < 300) {
-            // 双击切换音效
-            SoundEngine.toggle();
-            lastTapTime = 0;
-          } else {
-            lastTapTime = now;
-            setTimeout(function () {
-              if (lastTapTime === now) {
-                toggleScatter();
-              }
-            }, 240);
-          }
+        hidePressRing();
+        if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+        if (!dragMoved && !longPressTriggered && !galleryOpen) {
+          toggleScatter();
         }
       }
 
       function onWheel(e) {
-        if (mode !== 'interactive') return;
+        if (mode !== 'interactive' || galleryOpen) return;
         e.preventDefault();
         const baseMin = (viewH > viewW) ? 11.0 : 8.5;
         const baseMax = (viewH > viewW) ? 28.0 : 25.0;
@@ -2053,13 +2914,14 @@
       window.addEventListener('mouseup', onMouseUp);
       canvas.addEventListener('wheel', onWheel, { passive: false });
 
-      // ---- 手机端完整触控手势（单指旋转 / 双指缩放 / 单击爆散 / 双击音效 / 长按换色） ----
+      // ---- 手机端完整触控手势（单指旋转 / 双指缩放 / 单击爆散 / 长按 0.6 秒召唤3D星海画廊） ----
       let pinchStartDist = 0;
       let pinchStartCamDist = 12.0;
       let touchStartX = 0, touchStartY = 0;
       let touchMoved = false;
 
       canvas.addEventListener('touchstart', function (e) {
+        if (galleryOpen) return;
         e.preventDefault();
         if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
         longPressTriggered = false;
@@ -2071,16 +2933,18 @@
           touchMoved = false;
           isDragging = true;
 
-          // 长按 0.7 秒无移动 -> 切换配色主题
+          // 长按 0.6 秒无移动 -> 召唤 3D 星海回忆画廊
+          showPressRing(t.clientX, t.clientY);
           longPressTimer = setTimeout(function () {
             if (!touchMoved && isDragging) {
               longPressTriggered = true;
-              switchTheme();
+              toggleGallery();
             }
-          }, 700);
+          }, 620);
         } else if (e.touches.length === 2) {
           isDragging = false;
           touchMoved = true;
+          hidePressRing();
           const dx = e.touches[0].clientX - e.touches[1].clientX;
           const dy = e.touches[0].clientY - e.touches[1].clientY;
           pinchStartDist = Math.hypot(dx, dy);
@@ -2089,6 +2953,7 @@
       }, { passive: false });
 
       canvas.addEventListener('touchmove', function (e) {
+        if (galleryOpen) return;
         e.preventDefault();
         if (e.touches.length === 1 && isDragging) {
           const t = e.touches[0];
@@ -2096,6 +2961,7 @@
           const dy = t.clientY - lastPointerY;
           if (Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY) > 8) {
             touchMoved = true;
+            hidePressRing();
             if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
           }
           lastPointerX = t.clientX;
@@ -2118,34 +2984,29 @@
       }, { passive: false });
 
       canvas.addEventListener('touchend', function (e) {
+        if (galleryOpen) return;
         e.preventDefault();
+        hidePressRing();
         if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
 
         if (e.touches.length === 0) {
           isDragging = false;
           if (!touchMoved && !longPressTriggered) {
-            const now = performance.now();
-            if (now - lastTapTime < 300) {
-              // 双击开关冰晶八音盒音效
-              SoundEngine.toggle();
-              lastTapTime = 0;
-            } else {
-              lastTapTime = now;
-              setTimeout(function () {
-                if (lastTapTime === now) {
-                  toggleScatter();
-                }
-              }, 250);
-            }
+            toggleScatter();
           }
         }
       }, { passive: false });
 
-      // ---- PC 键盘快捷键（零 UI，纯粹操作） ----
+      // ---- PC 键盘快捷键 ----
       window.addEventListener('keydown', function (e) {
         if (e.code === 'Space') {
           e.preventDefault();
           toggleScatter();
+        } else if (e.key === 'p' || e.key === 'P') {
+          toggleGallery();
+        } else if (e.key === 'Escape') {
+          if (lightboxEl.classList.contains('open')) closeLightbox();
+          else if (galleryOpen) toggleGallery();
         } else if (e.key === 'c' || e.key === 'C') {
           switchTheme();
         } else if (e.key >= '1' && e.key <= '5') {
@@ -2153,8 +3014,10 @@
         } else if (e.key === 'm' || e.key === 'M') {
           SoundEngine.toggle();
         } else if (e.key === 'r' || e.key === 'R') {
+          if (galleryOpen) toggleGallery();
           startCinematic(false);
         } else if (e.key === 'v' || e.key === 'V') {
+          if (galleryOpen) toggleGallery();
           startCinematic(true);
         } else if (e.key === 't' || e.key === 'T') {
           textHidden = !textHidden;
@@ -2458,15 +3321,25 @@
           }
         }
 
-        // 星海爆散隐藏彩蛋（「愿你永远自由，一直闪闪发光」，随爆散进度柔和浮现与隐去）
-        const secretVis = textHidden ? 0.0 : smoothstep(0.32, 0.78, scatterCurrent) * masterFade;
+        // 星海爆散隐藏彩蛋（「愿你永远自由，一直闪闪发光」，画廊打开时自动避让以免重叠）
+        const secretVis = (textHidden || galleryOpen) ? 0.0 : smoothstep(0.32, 0.78, scatterCurrent) * masterFade;
         secretEl.style.opacity = secretVis.toFixed(3);
         const secretScale = 0.94 + 0.06 * secretVis;
         secretEl.style.transform = 'translate3d(-50%, -50%, 0) scale(' + secretScale.toFixed(4) + ')';
 
-        // 爆散彩蛋显现时，顶部/左侧常驻文字微微柔和退让，聚焦星海正中央
+        // 开场 5.2s 轻闪一次「长按屏幕 · 点亮专属星海画廊」提示，4.8秒后自动永久隐去
+        if (!hintShownOnce && mode === 'cinematic' && cinematicElapsed >= 5.2) {
+          hintShownOnce = true;
+          longpressHintEl.classList.add('show');
+          setTimeout(function () {
+            longpressHintEl.classList.remove('show');
+          }, 4800);
+        }
+
+        // 爆散彩蛋或画廊显现时，顶部/左侧常驻文字微微柔和退让
         if (!textHidden && greetingEl.classList.contains('visible') && !(mode === 'record' && cinematicElapsed > 13.8)) {
-          greetingEl.style.opacity = (1.0 - 0.52 * secretVis).toFixed(3);
+          const dimFactor = galleryOpen ? 0.34 : (0.52 * secretVis);
+          greetingEl.style.opacity = (1.0 - dimFactor).toFixed(3);
         }
 
         // 平滑相机阻尼
@@ -2475,22 +3348,25 @@
         camPitch += (targetPitch - camPitch) * camLerp;
         camDist  += (targetDist - camDist) * camLerp;
 
+        updateGallery3D(dt);
         updateFireworks(dt);
         renderScene(introAlpha, masterFade);
       }
 
-      // 暴露只读状态便于调试与验收（页面上不渲染任何文字/UI）
+      // 暴露只读状态便于调试与验收
       window.__AURORA_TREE__ = {
         get mode() { return mode; },
         get theme() { return THEMES[targetThemeIndex].id; },
         get elapsed() { return cinematicElapsed; },
         get recordFinished() { return recordFinished; },
         get audioEnabled() { return SoundEngine.enabled; },
+        get galleryOpen() { return galleryOpen; },
         get foliageCount() { return sceneData.foliageCount; },
         get glowCount() { return sceneData.glowCount; },
         get ornamentCount() { return sceneData.ornaments.length; },
         switchTheme,
         toggleScatter,
+        toggleGallery,
         startCinematic,
         toggleAudio: function () { return SoundEngine.toggle(); }
       };
