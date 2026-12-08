@@ -315,8 +315,8 @@
       width: 11px;
       height: 11px;
       border-radius: 50%;
-      background: var(--theme-orb, #72caff);
-      box-shadow: 0 0 10px var(--theme-orb, #72caff);
+      background: var(--theme-orb, #d87cff);
+      box-shadow: 0 0 10px var(--theme-orb, #d87cff);
       transition: background 0.5s ease, box-shadow 0.5s ease;
       flex-shrink: 0;
     }
@@ -402,33 +402,33 @@
       // =========================================================================
       const THEMES = [
         {
-          id: 'ice',
-          name: '冰雪蓝白',
-          foliageDeep: [0.035, 0.19, 0.52],
-          foliageMid:  [0.14, 0.50, 0.86],
-          frostColor:  [0.88, 0.96, 1.00],
-          starColor:   [0.88, 0.97, 1.00],
-          ribbonColor: [0.80, 0.95, 1.00],
-          fairyA:      [0.88, 0.97, 1.00],
-          fairyB:      [0.42, 0.82, 1.00],
-          groundA:     [0.88, 0.96, 1.00],
-          groundB:     [0.46, 0.78, 1.00],
-          auroraA:     [0.08, 0.52, 0.86],
-          auroraB:     [0.28, 0.76, 0.98],
-          auroraC:     [0.22, 0.38, 0.84],
-          skyTop:      [0.010, 0.024, 0.075],
-          skyHorizon:  [0.040, 0.105, 0.210],
-          ornA:        [0.12, 0.48, 0.95], // 冰川深蓝彩球
-          ornB:        [0.88, 0.96, 1.00], // 冰晶银白彩球
-          ornC:        [0.36, 0.82, 1.00], // 冰青琉璃彩球
-          fwA:         [0.88, 0.97, 1.00],
-          fwB:         [0.42, 0.82, 1.00],
+          id: 'rose',
+          name: '浪漫粉金',
+          foliageDeep: [0.46, 0.12, 0.30],
+          foliageMid:  [0.88, 0.42, 0.66],
+          frostColor:  [1.00, 0.94, 0.98],
+          starColor:   [1.00, 0.90, 0.86],
+          ribbonColor: [1.00, 0.82, 0.90],
+          fairyA:      [1.00, 0.92, 0.96],
+          fairyB:      [0.96, 0.64, 0.94],
+          groundA:     [0.98, 0.90, 0.98],
+          groundB:     [0.82, 0.68, 0.98],
+          auroraA:     [0.58, 0.20, 0.62],
+          auroraB:     [0.88, 0.44, 0.76],
+          auroraC:     [0.34, 0.28, 0.74],
+          skyTop:      [0.028, 0.010, 0.058],
+          skyHorizon:  [0.115, 0.044, 0.135],
+          ornA:        [0.96, 0.36, 0.62],
+          ornB:        [1.00, 0.90, 0.95],
+          ornC:        [0.76, 0.60, 0.98],
+          fwA:         [1.00, 0.74, 0.88],
+          fwB:         [0.86, 0.76, 1.00],
           css: {
-            title: '#eff9ff',
-            sub: 'rgba(228, 245, 255, 0.92)',
-            glow1: 'rgba(160, 224, 255, 0.78)',
-            glow2: 'rgba(84, 178, 255, 0.48)',
-            line: 'rgba(205, 238, 255, 0.78)'
+            title: '#fff0f7',
+            sub: 'rgba(255, 226, 240, 0.92)',
+            glow1: 'rgba(255, 168, 214, 0.76)',
+            glow2: 'rgba(200, 120, 255, 0.42)',
+            line: 'rgba(255, 200, 228, 0.74)'
           }
         },
         {
@@ -462,33 +462,33 @@
           }
         },
         {
-          id: 'rose',
-          name: '浪漫粉金',
-          foliageDeep: [0.46, 0.12, 0.30],
-          foliageMid:  [0.88, 0.42, 0.66],
-          frostColor:  [1.00, 0.94, 0.98],
-          starColor:   [1.00, 0.90, 0.86],
-          ribbonColor: [1.00, 0.82, 0.90],
-          fairyA:      [1.00, 0.92, 0.96],
-          fairyB:      [0.96, 0.64, 0.94],
-          groundA:     [0.98, 0.90, 0.98],
-          groundB:     [0.82, 0.68, 0.98],
-          auroraA:     [0.58, 0.20, 0.62],
-          auroraB:     [0.88, 0.44, 0.76],
-          auroraC:     [0.34, 0.28, 0.74],
-          skyTop:      [0.028, 0.010, 0.058],
-          skyHorizon:  [0.115, 0.044, 0.135],
-          ornA:        [0.96, 0.36, 0.62],
-          ornB:        [1.00, 0.90, 0.95],
-          ornC:        [0.76, 0.60, 0.98],
-          fwA:         [1.00, 0.74, 0.88],
-          fwB:         [0.86, 0.76, 1.00],
+          id: 'ice',
+          name: '冰雪蓝白',
+          foliageDeep: [0.035, 0.19, 0.52],
+          foliageMid:  [0.14, 0.50, 0.86],
+          frostColor:  [0.88, 0.96, 1.00],
+          starColor:   [0.88, 0.97, 1.00],
+          ribbonColor: [0.80, 0.95, 1.00],
+          fairyA:      [0.88, 0.97, 1.00],
+          fairyB:      [0.42, 0.82, 1.00],
+          groundA:     [0.88, 0.96, 1.00],
+          groundB:     [0.46, 0.78, 1.00],
+          auroraA:     [0.08, 0.52, 0.86],
+          auroraB:     [0.28, 0.76, 0.98],
+          auroraC:     [0.22, 0.38, 0.84],
+          skyTop:      [0.010, 0.024, 0.075],
+          skyHorizon:  [0.040, 0.105, 0.210],
+          ornA:        [0.12, 0.48, 0.95], // 冰川深蓝彩球
+          ornB:        [0.88, 0.96, 1.00], // 冰晶银白彩球
+          ornC:        [0.36, 0.82, 1.00], // 冰青琉璃彩球
+          fwA:         [0.88, 0.97, 1.00],
+          fwB:         [0.42, 0.82, 1.00],
           css: {
-            title: '#fff0f7',
-            sub: 'rgba(255, 226, 240, 0.92)',
-            glow1: 'rgba(255, 168, 214, 0.76)',
-            glow2: 'rgba(200, 120, 255, 0.42)',
-            line: 'rgba(255, 200, 228, 0.74)'
+            title: '#eff9ff',
+            sub: 'rgba(228, 245, 255, 0.92)',
+            glow1: 'rgba(160, 224, 255, 0.78)',
+            glow2: 'rgba(84, 178, 255, 0.48)',
+            line: 'rgba(205, 238, 255, 0.78)'
           }
         },
         {
@@ -555,12 +555,13 @@
 
       let targetThemeIndex = 0;
       const reqTheme = (params.get('theme') || '').toLowerCase();
-      if (reqTheme === 'aurora' || reqTheme === 'green' || reqTheme === '2') targetThemeIndex = 1;
-      else if (reqTheme === 'rose' || reqTheme === 'purple' || reqTheme === '3') targetThemeIndex = 2;
+      if (reqTheme === 'rose' || reqTheme === 'purple' || reqTheme === '1') targetThemeIndex = 0;
+      else if (reqTheme === 'aurora' || reqTheme === 'green' || reqTheme === '2') targetThemeIndex = 1;
+      else if (reqTheme === 'ice' || reqTheme === 'blue' || reqTheme === '3') targetThemeIndex = 2;
       else if (reqTheme === 'yellow' || reqTheme === 'gold' || reqTheme === '4') targetThemeIndex = 3;
       else if (reqTheme === 'pink' || reqTheme === 'sakura' || reqTheme === '5') targetThemeIndex = 4;
 
-      const THEME_ORBS = ['#72caff', '#4fe0a6', '#d87cff', '#ffd052', '#ff96c0'];
+      const THEME_ORBS = ['#d87cff', '#4fe0a6', '#72caff', '#ffd052', '#ff96c0'];
 
       function applyGreetingTheme(theme) {
         const root = document.documentElement.style;
