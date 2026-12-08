@@ -1046,26 +1046,26 @@
           pushGlow(Math.cos(theta) * r, -0.03 + rand() * 0.12, Math.sin(theta) * r, -0.18, 5, rand() * TAU, 1.0 + rand() * 1.4, 0.25);
         }
 
-        // ---- H. 3D 远景夜空星海 ----
-        const skyStarCount = Math.ceil(1600 * densityScale);
+        // ---- H. 3D 远景夜空微雪晶（与近景大雪花形成远近景深，无生硬圆点） ----
+        const skyStarCount = Math.ceil(420 * densityScale);
         for (let i = 0; i < skyStarCount; i++) {
           const theta = rand() * TAU;
           const elev = 0.04 + rand() * 0.72;
-          const rad = 24.0 + rand() * 22.0;
+          const rad = 22.0 + rand() * 18.0;
           const x = Math.cos(theta) * Math.cos(elev) * rad;
           const y = Math.sin(elev) * rad + 0.5;
           const z = Math.sin(theta) * Math.cos(elev) * rad;
-          pushGlow(x, y, z, -0.30, 6, rand() * TAU, 1.3 + rand() * 2.4, 0.0);
+          pushGlow(x, y, z, -0.30, 6, rand() * TAU, 3.4 + rand() * 3.8, 0.0);
         }
 
-        // ---- I. 3D 立体漫天飘雪 ----
-        const snowCount = Math.ceil(1300 * densityScale);
+        // ---- I. 3D 立体漫天六角冰晶飘雪 ----
+        const snowCount = Math.ceil(580 * densityScale);
         for (let i = 0; i < snowCount; i++) {
           const x = (rand() - 0.5) * 26.0;
           const y = rand() * 16.0;
           const z = (rand() - 0.5) * 26.0;
-          const isBig = rand() < 0.10;
-          pushGlow(x, y, z, -0.25, 7, rand() * TAU, isBig ? (5.2 + rand() * 4.5) : (1.7 + rand() * 2.4), 0.0);
+          const isBig = rand() < 0.22;
+          pushGlow(x, y, z, -0.25, 7, rand() * TAU, isBig ? (8.5 + rand() * 6.5) : (4.6 + rand() * 4.2), 0.0);
         }
 
         return {
@@ -1551,6 +1551,7 @@
         varying vec3 v_color;
         varying float v_alpha;
         varying float v_kind;
+        varying float v_spin;
 
         void main() {
           float birth = a_meta.x;
@@ -1558,6 +1559,8 @@
           float phase = a_meta.z;
           float baseSize = a_meta.w;
           v_kind = kind;
+          float spinDir = fract(phase * 3.17) > 0.5 ? 1.0 : -1.0;
+          v_spin = phase + u_time * (0.28 + fract(phase * 1.73) * 0.45) * spinDir;
 
           vec3 p = a_pos;
           float alpha = u_introAlpha;
@@ -1592,21 +1595,21 @@
             v_color = (kind < 4.5 ? u_groundA : u_groundB) * (kind < 4.5 ? 1.45 : 1.05);
             rotAngle = -u_time * 0.14;
           } else if (kind < 6.5) {
-            // 6: 夜空远景星辰
-            float tw = 0.45 + 0.55 * sin(u_time * 1.9 + phase);
-            alpha *= tw * 0.85;
-            v_color = mix(vec3(0.88, 0.95, 1.0), u_groundA, 0.4);
+            // 6: 远景微雪晶（柔和闪烁缓转）
+            float tw = 0.42 + 0.58 * sin(u_time * 1.8 + phase);
+            alpha *= tw * 0.80;
+            v_color = mix(vec3(0.92, 0.97, 1.0), u_groundA, 0.35);
             rotAngle = u_time * 0.012;
           } else {
-            // 7: 3D 立体漫天飘雪
-            float fallSpeed = 0.55 + fract(phase * 0.37) * 0.65;
+            // 7: 3D 立体漫天六角冰晶飘雪
+            float fallSpeed = 0.48 + fract(phase * 0.37) * 0.58;
             float yMod = mod(a_pos.y - u_time * fallSpeed, 16.0);
             p.y = yMod - 0.5;
-            p.x = a_pos.x + sin(u_time * 0.75 + phase) * 0.65;
-            p.z = a_pos.z + cos(u_time * 0.62 + phase * 1.3) * 0.65;
+            p.x = a_pos.x + sin(u_time * 0.72 + phase) * 0.70;
+            p.z = a_pos.z + cos(u_time * 0.58 + phase * 1.3) * 0.70;
             float edgeFade = smoothstep(-0.4, 1.2, p.y) * smoothstep(15.5, 13.0, p.y);
-            alpha *= edgeFade * 0.88;
-            v_color = vec3(0.92, 0.97, 1.0);
+            alpha *= edgeFade * 0.92;
+            v_color = mix(vec3(0.96, 0.99, 1.0), u_groundA, 0.22);
             rotAngle = 0.0;
           }
 
@@ -1624,8 +1627,13 @@
           gl_Position = clipPos;
 
           float dist = max(1.6, clipPos.w);
-          float sizeMul = (kind > 6.5) ? 16.0 : ((kind > 5.5) ? 26.0 : 14.5);
-          gl_PointSize = clamp((baseSize * u_pointScale * sizeMul) / dist, 1.3, 38.0);
+          if (kind > 6.5) {
+            gl_PointSize = clamp((baseSize * u_pointScale * 30.0) / dist, 11.0, 52.0);
+          } else if (kind > 5.5) {
+            gl_PointSize = clamp((baseSize * u_pointScale * 42.0) / dist, 8.0, 22.0);
+          } else {
+            gl_PointSize = clamp((baseSize * u_pointScale * 14.5) / dist, 1.3, 38.0);
+          }
           v_alpha = alpha;
         }
         `,
@@ -1633,6 +1641,38 @@
         varying vec3 v_color;
         varying float v_alpha;
         varying float v_kind;
+        varying float v_spin;
+
+        float sdSeg(vec2 p, vec2 a, vec2 b) {
+          vec2 pa = p - a;
+          vec2 ba = b - a;
+          float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+          return length(pa - ba * h);
+        }
+
+        // 精细六角树枝状冰晶雪花 SDF
+        float snowflakeShape(vec2 d, float spin) {
+          float cs = cos(spin);
+          float sn = sin(spin);
+          vec2 p = vec2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
+
+          float r = length(p);
+          float ang = atan(p.y, p.x);
+          float sector = 1.04719755; // PI / 3 (六重对称)
+          float a = mod(ang + sector * 0.5, sector) - sector * 0.5;
+          vec2 q = vec2(cos(a), abs(sin(a))) * r;
+
+          // 主晶臂 + 两层 60° 对称分叉冰针 + 中心六边小核
+          float dMain = sdSeg(q, vec2(0.0, 0.0), vec2(0.44, 0.0));
+          float dBr1  = sdSeg(q, vec2(0.16, 0.0), vec2(0.255, 0.165));
+          float dBr2  = sdSeg(q, vec2(0.29, 0.0), vec2(0.360, 0.120));
+          float dCore = abs(q.x - 0.085) + max(0.0, q.y - 0.050);
+
+          float dist = min(min(dMain, dBr1), min(dBr2, dCore * 1.15));
+          float crisp = 1.0 - smoothstep(0.013, 0.036, dist);
+          float frostHalo = exp(-dist * 22.0) * 0.28 * smoothstep(0.49, 0.14, r);
+          return clamp(crisp + frostHalo, 0.0, 1.0);
+        }
 
         void main() {
           vec2 d = gl_PointCoord - vec2(0.5);
@@ -1640,20 +1680,17 @@
           if (r > 0.5 || v_alpha <= 0.005) discard;
 
           float glow = 0.0;
-          if (v_kind > 6.5) {
-            // 雪花：柔光散景球 + 轻微六芒晶体感
-            float a = atan(d.y, d.x);
-            float crystal = 0.82 + 0.18 * cos(a * 6.0);
-            float core = exp(-r * r * 26.0);
-            float halo = exp(-r * r * 7.5) * 0.42 * crystal;
-            glow = core + halo;
+          if (v_kind > 5.5) {
+            // 全部空中漂浮雪花与远景微雪晶：清晰六角分叉雪花造型
+            glow = snowflakeShape(d, v_spin);
+            if (glow <= 0.01) discard;
           } else if (v_kind > 0.5 && v_kind < 1.5) {
             // 树顶五角星：高光星芒
             float core = exp(-r * r * 24.0);
             float crossFlare = exp(-abs(d.x) * 18.0 - abs(d.y) * 5.0) + exp(-abs(d.y) * 18.0 - abs(d.x) * 5.0);
             glow = core + crossFlare * 0.24;
           } else {
-            // 通用柔和圆形星光
+            // 树体丝带/地面星轨/树灯
             glow = exp(-r * r * 18.0);
           }
 
