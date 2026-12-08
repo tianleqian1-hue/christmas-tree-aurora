@@ -525,6 +525,8 @@
   <div id="press-ring" aria-hidden="true"></div>
   <div id="longpress-hint" aria-hidden="true">长按屏幕 · 点亮专属星海画廊</div>
 
+  <audio id="bgm-audio" src="./bgm-sister.mp3" loop preload="metadata" playsinline></audio>
+
   <!-- 底部极简毛玻璃 2 按钮：钢琴曲 + 换色 -->
   <div id="control-dock">
     <button type="button" class="dock-btn" id="btn-music" aria-label="钢琴曲">
@@ -778,344 +780,95 @@
       }
 
       // =========================================================================
-      // 3. 音乐厅三角钢琴独奏引擎：《Merry Christmas, Mr. Lawrence》（纯钢琴，零外部文件）
+      // 3. 真实钢琴曲 MP3 背景音乐引擎（./bgm-sister.mp3，平滑淡入淡出 + 手机全兼容）
       // =========================================================================
       const SoundEngine = (function () {
-        let ctx = null;
-        let master = null;
-        let dryBus = null;
-        let reverbNode = null;
-        let wetGain = null;
-        let noiseBuffer = null;
-        let enabled = false;
-        let stepTimer = null;
-        let stepIdx = 0;
-
+        const audioEl = document.getElementById('bgm-audio');
         const musicBtnEl = document.getElementById('btn-music');
         const musicLabelEl = document.getElementById('btn-music-label');
+        let enabled = false;
+        let fadeRaf = null;
 
         function syncMusicUI() {
           if (!musicBtnEl) return;
           musicBtnEl.classList.toggle('active', enabled);
           if (musicLabelEl) {
-            musicLabelEl.textContent = enabled ? '演奏中' : '钢琴曲';
+            musicLabelEl.textContent = enabled ? '播放中' : '钢琴曲';
           }
         }
 
-        function midiToFreq(midi) {
-          return 440.0 * Math.pow(2.0, (midi - 69) / 12.0);
+        function stopFade() {
+          if (fadeRaf !== null) {
+            cancelAnimationFrame(fadeRaf);
+            fadeRaf = null;
+          }
         }
 
-        // 生成温暖的音乐厅立体声脉冲响应（Convolver Reverb）
-        function createConcertHallIR(audioCtx, duration) {
-          const rate = audioCtx.sampleRate;
-          const length = Math.floor(rate * duration);
-          const ir = audioCtx.createBuffer(2, length, rate);
-          for (let ch = 0; ch < 2; ch++) {
-            const data = ir.getChannelData(ch);
-            let lp = 0;
-            for (let i = 0; i < length; i++) {
-              const t = i / length;
-              const env = Math.pow(1.0 - t, 2.75) * (1.0 - Math.exp(-i / (rate * 0.015)));
-              const white = Math.random() * 2 - 1;
-              // 高频自然吸收，模拟木质音乐厅暖声
-              lp = lp * 0.72 + white * 0.28;
-              data[i] = lp * env;
+        function fadeVolume(targetVol, durationMs, onDone) {
+          stopFade();
+          if (!audioEl) {
+            if (onDone) onDone();
+            return;
+          }
+          const startVol = audioEl.volume;
+          const startTs = performance.now();
+          function step(now) {
+            const p = Math.min(1, (now - startTs) / Math.max(1, durationMs));
+            try {
+              audioEl.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * p));
+            } catch (_) {}
+            if (p < 1) {
+              fadeRaf = requestAnimationFrame(step);
+            } else {
+              fadeRaf = null;
+              if (onDone) onDone();
             }
           }
-          return ir;
+          fadeRaf = requestAnimationFrame(step);
         }
 
-        function ensureContext() {
-          if (ctx) {
-            if (ctx.state === 'suspended') {
-              ctx.resume().catch(function () {});
-            }
-            return true;
-          }
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return false;
-          ctx = new AudioCtx();
-
-          const comp = ctx.createDynamicsCompressor();
-          comp.threshold.value = -16;
-          comp.knee.value = 18;
-          comp.ratio.value = 3.2;
-          comp.attack.value = 0.01;
-          comp.release.value = 0.22;
-
-          master = ctx.createGain();
-          master.gain.value = 0.0001;
-
-          dryBus = ctx.createGain();
-          dryBus.gain.value = 0.74;
-
-          reverbNode = ctx.createConvolver();
-          reverbNode.buffer = createConcertHallIR(ctx, 2.5);
-          wetGain = ctx.createGain();
-          wetGain.gain.value = 0.42;
-
-          // 极短琴槌击弦噪声缓冲（模拟真实羊毛琴槌质感）
-          const nLen = Math.floor(ctx.sampleRate * 0.025);
-          noiseBuffer = ctx.createBuffer(1, nLen, ctx.sampleRate);
-          const nData = noiseBuffer.getChannelData(0);
-          for (let i = 0; i < nLen; i++) {
-            nData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nLen, 3.0);
-          }
-
-          dryBus.connect(comp);
-          dryBus.connect(reverbNode);
-          reverbNode.connect(wetGain);
-          wetGain.connect(comp);
-          comp.connect(master);
-          master.connect(ctx.destination);
-          return true;
-        }
-
-        // 单音三角钢琴发声（多泛音拉伸调音 + 动态低通滤波器衰减 + 琴槌击弦瞬态）
-        function playPianoNote(midi, velocity, dur, startOffset) {
-          if (!ctx || !enabled || !midi) return;
-          const now = ctx.currentTime + (startOffset || 0);
-          const f = midiToFreq(midi);
-          const vel = clamp(velocity || 0.55, 0.12, 1.0);
-          const hold = dur || 2.4;
-
-          // 力度响应低通滤波器：起音明亮，余韵逐渐温润柔和（真实钢琴物理特征）
-          const lpf = ctx.createBiquadFilter();
-          lpf.type = 'lowpass';
-          const brightCut = Math.min(9500, f * (2.6 + 5.2 * vel));
-          const warmCut = Math.max(360, f * 1.45);
-          lpf.frequency.setValueAtTime(brightCut, now);
-          lpf.frequency.exponentialRampToValueAtTime(warmCut, now + Math.min(hold * 0.75, 1.8));
-          lpf.Q.value = 0.7;
-
-          const env = ctx.createGain();
-          const peak = vel * (midi < 55 ? 0.24 : 0.18);
-          env.gain.setValueAtTime(0.0001, now);
-          env.gain.linearRampToValueAtTime(peak, now + 0.009);
-          env.gain.exponentialRampToValueAtTime(peak * 0.44, now + 0.22);
-          env.gain.exponentialRampToValueAtTime(0.0001, now + hold);
-
-          // 3 层钢琴泛音弦（基音 + 二次谐波微失谐 + 三次谐波快衰减）
-          const osc1 = ctx.createOscillator();
-          osc1.type = 'triangle';
-          osc1.frequency.setValueAtTime(f, now);
-
-          const osc2 = ctx.createOscillator();
-          osc2.type = 'sine';
-          osc2.frequency.setValueAtTime(f * 2.0006, now);
-          const g2 = ctx.createGain();
-          g2.gain.setValueAtTime(0.42, now);
-          g2.gain.exponentialRampToValueAtTime(0.05, now + hold * 0.55);
-
-          const osc3 = ctx.createOscillator();
-          osc3.type = 'sine';
-          osc3.frequency.setValueAtTime(f * 3.0018, now);
-          const g3 = ctx.createGain();
-          g3.gain.setValueAtTime(0.16 * vel, now);
-          g3.gain.exponentialRampToValueAtTime(0.004, now + hold * 0.30);
-
-          // 极轻羊毛琴槌敲击质感
-          if (noiseBuffer) {
-            const hammer = ctx.createBufferSource();
-            hammer.buffer = noiseBuffer;
-            const hFilter = ctx.createBiquadFilter();
-            hFilter.type = 'bandpass';
-            hFilter.frequency.value = Math.min(3200, f * 3.2);
-            hFilter.Q.value = 1.4;
-            const hGain = ctx.createGain();
-            hGain.gain.setValueAtTime(vel * 0.045, now);
-            hammer.connect(hFilter);
-            hFilter.connect(hGain);
-            hGain.connect(lpf);
-            hammer.start(now);
-          }
-
-          osc1.connect(lpf);
-          osc2.connect(g2); g2.connect(lpf);
-          osc3.connect(g3); g3.connect(lpf);
-          lpf.connect(env);
-          env.connect(dryBus);
-
-          const stopAt = now + hold + 0.06;
-          osc1.start(now); osc2.start(now); osc3.start(now);
-          osc1.stop(stopAt); osc2.stop(stopAt); osc3.stop(stopAt);
-        }
-
-        // 《Merry Christmas, Mr. Lawrence》音乐会纯钢琴编曲（D小调/F大调经典 Bbmaj7 - C - Dm7 - Am7）
-        // 每步为八分音符（~305ms），每项：{ bass, rh, vel, dur }
-        const SCORE = [
-          // === 前奏：晶莹空灵的标志性五声音阶织体（4小节） ===
-          { bass: [46, 53], rh: [69], vel: 0.42, dur: 2.2 },
-          { bass: [57],     rh: [74], vel: 0.46, dur: 1.6 },
-          { bass: [60],     rh: [76], vel: 0.48, dur: 1.6 },
-          { bass: [],       rh: [74], vel: 0.42, dur: 1.6 },
-          { bass: [53],     rh: [69], vel: 0.44, dur: 1.8 },
-          { bass: [57],     rh: [74], vel: 0.46, dur: 1.6 },
-          { bass: [62],     rh: [76], vel: 0.50, dur: 1.6 },
-          { bass: [],       rh: [74], vel: 0.40, dur: 1.6 },
-
-          { bass: [48, 55], rh: [67], vel: 0.44, dur: 2.2 },
-          { bass: [60],     rh: [72], vel: 0.46, dur: 1.6 },
-          { bass: [62],     rh: [74], vel: 0.48, dur: 1.6 },
-          { bass: [],       rh: [72], vel: 0.42, dur: 1.6 },
-          { bass: [55],     rh: [67], vel: 0.44, dur: 1.8 },
-          { bass: [60],     rh: [72], vel: 0.46, dur: 1.6 },
-          { bass: [64],     rh: [74], vel: 0.48, dur: 1.6 },
-          { bass: [],       rh: [72], vel: 0.40, dur: 1.6 },
-
-          { bass: [50, 57], rh: [69], vel: 0.46, dur: 2.4 },
-          { bass: [62],     rh: [74], vel: 0.50, dur: 1.8 },
-          { bass: [65],     rh: [76], vel: 0.52, dur: 1.8 },
-          { bass: [],       rh: [74], vel: 0.44, dur: 1.6 },
-          { bass: [57],     rh: [69], vel: 0.46, dur: 1.8 },
-          { bass: [62],     rh: [74], vel: 0.48, dur: 1.6 },
-          { bass: [64],     rh: [77], vel: 0.54, dur: 1.8 },
-          { bass: [],       rh: [76], vel: 0.46, dur: 1.8 },
-
-          { bass: [45, 52], rh: [74], vel: 0.48, dur: 2.4 },
-          { bass: [57],     rh: [72], vel: 0.46, dur: 1.8 },
-          { bass: [60],     rh: [69], vel: 0.46, dur: 1.8 },
-          { bass: [],       rh: [67], vel: 0.42, dur: 1.8 },
-          { bass: [52],     rh: [69], vel: 0.46, dur: 2.2 },
-          { bass: [57],     rh: [],   vel: 0.36, dur: 1.8 },
-          { bass: [60],     rh: [72], vel: 0.48, dur: 1.8 },
-          { bass: [],       rh: [74], vel: 0.50, dur: 1.8 },
-
-          // === 主旋律 A 段：抒情深邃的经典歌唱主题（8小节） ===
-          // Bar 1: Bbmaj7
-          { bass: [46, 53], rh: [74, 65], vel: 0.66, dur: 2.8 },
-          { bass: [57],     rh: [],       vel: 0.44, dur: 1.8 },
-          { bass: [60],     rh: [76],     vel: 0.62, dur: 1.8 },
-          { bass: [62],     rh: [74],     vel: 0.58, dur: 1.8 },
-          { bass: [53],     rh: [69],     vel: 0.64, dur: 2.2 },
-          { bass: [57],     rh: [],       vel: 0.44, dur: 1.8 },
-          { bass: [60],     rh: [67],     vel: 0.58, dur: 1.8 },
-          { bass: [],       rh: [69],     vel: 0.60, dur: 1.8 },
-          // Bar 2: C
-          { bass: [48, 55], rh: [72, 64], vel: 0.66, dur: 2.8 },
-          { bass: [60],     rh: [],       vel: 0.44, dur: 1.8 },
-          { bass: [62],     rh: [74],     vel: 0.64, dur: 1.8 },
-          { bass: [64],     rh: [72],     vel: 0.58, dur: 1.8 },
-          { bass: [55],     rh: [67],     vel: 0.62, dur: 2.2 },
-          { bass: [60],     rh: [],       vel: 0.44, dur: 1.8 },
-          { bass: [64],     rh: [69],     vel: 0.60, dur: 1.8 },
-          { bass: [],       rh: [72],     vel: 0.62, dur: 1.8 },
-          // Bar 3: Dm7
-          { bass: [50, 57], rh: [74, 65], vel: 0.70, dur: 2.8 },
-          { bass: [62],     rh: [],       vel: 0.46, dur: 1.8 },
-          { bass: [65],     rh: [76],     vel: 0.68, dur: 1.8 },
-          { bass: [64],     rh: [77],     vel: 0.72, dur: 2.0 },
-          { bass: [57],     rh: [76],     vel: 0.66, dur: 2.2 },
-          { bass: [62],     rh: [74],     vel: 0.62, dur: 1.8 },
-          { bass: [65],     rh: [72],     vel: 0.60, dur: 1.8 },
-          { bass: [],       rh: [69],     vel: 0.58, dur: 1.8 },
-          // Bar 4: Am7
-          { bass: [45, 52], rh: [67, 60], vel: 0.64, dur: 2.8 },
-          { bass: [57],     rh: [],       vel: 0.44, dur: 1.8 },
-          { bass: [60],     rh: [69],     vel: 0.62, dur: 2.2 },
-          { bass: [64],     rh: [],       vel: 0.44, dur: 1.8 },
-          { bass: [52],     rh: [72],     vel: 0.62, dur: 2.2 },
-          { bass: [57],     rh: [74],     vel: 0.64, dur: 2.0 },
-          { bass: [60],     rh: [76],     vel: 0.68, dur: 2.0 },
-          { bass: [],       rh: [74],     vel: 0.60, dur: 1.8 },
-
-          // === 主旋律 B 段：高八度星辉高潮后温柔回落（4小节） ===
-          // Bar 5: Bbmaj7 (高八度华彩)
-          { bass: [46, 53], rh: [81, 74], vel: 0.74, dur: 3.0 },
-          { bass: [57],     rh: [],       vel: 0.46, dur: 1.8 },
-          { bass: [62],     rh: [86],     vel: 0.76, dur: 2.4 },
-          { bass: [65],     rh: [88],     vel: 0.74, dur: 2.2 },
-          { bass: [53],     rh: [86],     vel: 0.70, dur: 2.4 },
-          { bass: [57],     rh: [81],     vel: 0.66, dur: 2.0 },
-          { bass: [62],     rh: [79],     vel: 0.64, dur: 2.0 },
-          { bass: [],       rh: [81],     vel: 0.66, dur: 2.0 },
-          // Bar 6: C
-          { bass: [48, 55], rh: [84, 76], vel: 0.72, dur: 3.0 },
-          { bass: [60],     rh: [],       vel: 0.46, dur: 1.8 },
-          { bass: [64],     rh: [86],     vel: 0.70, dur: 2.2 },
-          { bass: [67],     rh: [84],     vel: 0.66, dur: 2.0 },
-          { bass: [55],     rh: [79],     vel: 0.64, dur: 2.4 },
-          { bass: [60],     rh: [81],     vel: 0.62, dur: 2.0 },
-          { bass: [64],     rh: [79],     vel: 0.58, dur: 2.0 },
-          { bass: [],       rh: [76],     vel: 0.56, dur: 2.0 },
-          // Bar 7: Dm7
-          { bass: [50, 57], rh: [74, 65], vel: 0.66, dur: 3.2 },
-          { bass: [62],     rh: [],       vel: 0.44, dur: 1.8 },
-          { bass: [65],     rh: [76],     vel: 0.62, dur: 2.2 },
-          { bass: [69],     rh: [74],     vel: 0.58, dur: 2.2 },
-          { bass: [57],     rh: [72],     vel: 0.56, dur: 2.4 },
-          { bass: [62],     rh: [69],     vel: 0.52, dur: 2.2 },
-          { bass: [65],     rh: [67],     vel: 0.50, dur: 2.2 },
-          { bass: [],       rh: [65],     vel: 0.48, dur: 2.2 },
-          // Bar 8: Am7 -> 温柔留白收尾
-          { bass: [45, 52], rh: [69, 60], vel: 0.54, dur: 3.6 },
-          { bass: [57],     rh: [],       vel: 0.40, dur: 2.4 },
-          { bass: [60],     rh: [72],     vel: 0.48, dur: 2.6 },
-          { bass: [64],     rh: [],       vel: 0.36, dur: 2.2 },
-          { bass: [52],     rh: [74],     vel: 0.46, dur: 3.2 },
-          { bass: [],       rh: [],       vel: 0.30, dur: 1.6 },
-          { bass: [],       rh: [72],     vel: 0.40, dur: 2.6 },
-          { bass: [],       rh: [],       vel: 0.30, dur: 1.8 }
-        ];
-
-        function scheduleStep() {
-          if (!enabled) return;
-          const ev = SCORE[stepIdx % SCORE.length];
-          stepIdx++;
-
-          if (ev.bass && ev.bass.length) {
-            for (let i = 0; i < ev.bass.length; i++) {
-              playPianoNote(ev.bass[i], ev.vel * 0.72, ev.dur * 1.15, i * 0.014);
-            }
-          }
-          if (ev.rh && ev.rh.length) {
-            for (let j = 0; j < ev.rh.length; j++) {
-              playPianoNote(ev.rh[j], ev.vel * (j === 0 ? 1.0 : 0.78), ev.dur, j * 0.016);
-            }
-          }
-
-          // 模拟真人钢琴微呼吸弹性速度（Rubato）
-          const phraseEnd = (stepIdx % 8 === 0) ? 45 : 0;
-          const jitter = (Math.random() - 0.5) * 14;
-          stepTimer = setTimeout(scheduleStep, 308 + phraseEnd + jitter);
+        if (audioEl) {
+          audioEl.addEventListener('play', function () {
+            enabled = true;
+            syncMusicUI();
+          });
+          audioEl.addEventListener('pause', function () {
+            enabled = false;
+            syncMusicUI();
+          });
         }
 
         return {
           get enabled() { return enabled; },
           toggle() {
-            if (!ensureContext()) return false;
-            enabled = !enabled;
-            const now = ctx.currentTime;
-            if (enabled) {
-              master.gain.cancelScheduledValues(now);
-              master.gain.setTargetAtTime(0.82, now, 0.14);
-              if (!stepTimer) {
-                stepIdx = 0;
-                scheduleStep();
+            if (!audioEl) return false;
+            stopFade();
+            if (!enabled) {
+              try { audioEl.volume = 0.02; } catch (_) {}
+              const playPromise = audioEl.play();
+              enabled = true;
+              syncMusicUI();
+              if (playPromise && typeof playPromise.then === 'function') {
+                playPromise.then(function () {
+                  fadeVolume(0.88, 650);
+                }).catch(function () {
+                  enabled = false;
+                  syncMusicUI();
+                });
+              } else {
+                fadeVolume(0.88, 650);
               }
             } else {
-              master.gain.cancelScheduledValues(now);
-              master.gain.setTargetAtTime(0.0001, now, 0.14);
-              if (stepTimer) {
-                clearTimeout(stepTimer);
-                stepTimer = null;
-              }
+              enabled = false;
+              syncMusicUI();
+              fadeVolume(0.0, 380, function () {
+                if (!enabled) audioEl.pause();
+              });
             }
-            syncMusicUI();
             return enabled;
           },
-          playShimmer(rising) {
-            if (!enabled || !ctx) return;
-            // 柔和钢琴高音区琶音点缀（与整体钢琴音色统一，无电子音）
-            const notes = rising ? [74, 77, 81, 86] : [86, 81, 77, 74];
-            notes.forEach(function (m, idx) {
-              playPianoNote(m, 0.32, 1.8, idx * 0.065);
-            });
-          },
-          playFirework() {
-            // 保持纯钢琴独奏纯净度，不再混入杂音
-          }
+          playShimmer() {},
+          playFirework() {}
         };
       })();
 
