@@ -342,7 +342,7 @@
     <div class="secret-line" id="secret-line">今年冬天，很开心是你</div>
   </div>
 
-  <audio id="bgm-audio" src="./bgm-sister.mp3" loop preload="metadata" playsinline></audio>
+  <audio id="bgm-audio" src="./bgm-sister.mp3" autoplay loop preload="auto" playsinline></audio>
 
   <!-- 底部极简毛玻璃 2 按钮：钢琴曲 + 换色 -->
   <div id="control-dock">
@@ -610,8 +610,11 @@
         const audioEl = document.getElementById('bgm-audio');
         const musicBtnEl = document.getElementById('btn-music');
         const musicLabelEl = document.getElementById('btn-music-label');
+        const isRecordMode = params.get('record') === '1';
         let enabled = false;
+        let userPaused = false;
         let fadeRaf = null;
+        let unlockBound = false;
 
         function syncMusicUI() {
           if (!musicBtnEl) return;
@@ -651,9 +654,69 @@
           fadeRaf = requestAnimationFrame(step);
         }
 
+        function unbindFirstGestureUnlock() {
+          if (!unlockBound) return;
+          unlockBound = false;
+          window.removeEventListener('touchstart', onFirstGesture, true);
+          window.removeEventListener('pointerdown', onFirstGesture, true);
+          window.removeEventListener('click', onFirstGesture, true);
+          window.removeEventListener('keydown', onFirstGesture, true);
+        }
+
+        function onFirstGesture(e) {
+          if (userPaused || enabled || isRecordMode) {
+            unbindFirstGestureUnlock();
+            return;
+          }
+          // 如果用户第一下点的就是音乐按钮本身，交给按钮 click 处理以免重复切换
+          if (e && e.target && musicBtnEl && (e.target === musicBtnEl || musicBtnEl.contains(e.target))) {
+            unbindFirstGestureUnlock();
+            return;
+          }
+          startPlay(true);
+        }
+
+        function bindFirstGestureUnlock() {
+          if (unlockBound || userPaused || isRecordMode) return;
+          unlockBound = true;
+          window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
+          window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+          window.addEventListener('click', onFirstGesture, { capture: true });
+          window.addEventListener('keydown', onFirstGesture, { capture: true });
+        }
+
+        function startPlay(isAuto) {
+          if (!audioEl) return false;
+          if (isAuto && (userPaused || isRecordMode)) return false;
+          stopFade();
+          try { audioEl.volume = 0.02; } catch (_) {}
+          const playPromise = audioEl.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(function () {
+              enabled = true;
+              unbindFirstGestureUnlock();
+              syncMusicUI();
+              fadeVolume(0.88, 700);
+            }).catch(function () {
+              enabled = false;
+              syncMusicUI();
+              if (isAuto && !userPaused) {
+                bindFirstGestureUnlock();
+              }
+            });
+          } else {
+            enabled = true;
+            unbindFirstGestureUnlock();
+            syncMusicUI();
+            fadeVolume(0.88, 700);
+          }
+          return true;
+        }
+
         if (audioEl) {
           audioEl.addEventListener('play', function () {
             enabled = true;
+            unbindFirstGestureUnlock();
             syncMusicUI();
           });
           audioEl.addEventListener('pause', function () {
@@ -662,27 +725,33 @@
           });
         }
 
+        // 1. 微信内置浏览器自动播放钩子（微信内打开链接直接出声，无需触屏）
+        document.addEventListener('WeixinJSBridgeReady', function () {
+          if (!enabled && !userPaused && !isRecordMode) {
+            startPlay(true);
+          }
+        }, false);
+
+        // 2. 进页立即尝试自动播放；若浏览器策略拦截，则无缝挂载首次轻触解锁
+        if (!isRecordMode) {
+          setTimeout(function () {
+            if (!enabled && !userPaused) {
+              startPlay(true);
+            }
+          }, 120);
+        }
+
         return {
           get enabled() { return enabled; },
           toggle() {
             if (!audioEl) return false;
             stopFade();
             if (!enabled) {
-              try { audioEl.volume = 0.02; } catch (_) {}
-              const playPromise = audioEl.play();
-              enabled = true;
-              syncMusicUI();
-              if (playPromise && typeof playPromise.then === 'function') {
-                playPromise.then(function () {
-                  fadeVolume(0.88, 650);
-                }).catch(function () {
-                  enabled = false;
-                  syncMusicUI();
-                });
-              } else {
-                fadeVolume(0.88, 650);
-              }
+              userPaused = false;
+              startPlay(false);
             } else {
+              userPaused = true;
+              unbindFirstGestureUnlock();
               enabled = false;
               syncMusicUI();
               fadeVolume(0.0, 380, function () {

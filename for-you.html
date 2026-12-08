@@ -212,6 +212,114 @@
     .hidden-force {
       opacity: 0 !important;
     }
+
+    /* ================== 底部极简毛玻璃 2 按钮（钢琴曲 + 换色） ================== */
+    #control-dock {
+      position: fixed;
+      z-index: 20;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+      transform: translate3d(-50%, 0, 0);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(10, 16, 30, 0.46);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.36),
+        0 0 20px var(--title-glow-2, rgba(84, 178, 255, 0.22));
+      transition: opacity 0.6s ease, box-shadow 0.8s ease;
+    }
+
+    #control-dock.dock-hidden {
+      display: none !important;
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: rgba(242, 250, 255, 0.94);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.18s ease, color 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.95);
+    }
+
+    .dock-btn:hover {
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .dock-btn.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      width: 13px;
+      justify-content: center;
+    }
+
+    .music-bars span {
+      display: block;
+      width: 2px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--title-color, #eff9ff);
+      transition: height 0.25s ease;
+    }
+
+    .music-bars span:nth-child(2) { height: 9px; }
+    .music-bars span:nth-child(3) { height: 6px; }
+
+    #btn-music.active .music-bars span {
+      animation: musicWave 0.9s ease-in-out infinite alternate;
+    }
+    #btn-music.active .music-bars span:nth-child(1) { animation-delay: 0.0s; }
+    #btn-music.active .music-bars span:nth-child(2) { animation-delay: 0.22s; }
+    #btn-music.active .music-bars span:nth-child(3) { animation-delay: 0.44s; }
+
+    @keyframes musicWave {
+      0% { height: 3px; opacity: 0.65; }
+      100% { height: 12px; opacity: 1; }
+    }
+
+    .theme-orb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--theme-orb, #72caff);
+      box-shadow: 0 0 10px var(--theme-orb, #72caff);
+      transition: background 0.5s ease, box-shadow 0.5s ease;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -232,6 +340,21 @@
 
   <div id="secret-whisper" aria-hidden="true">
     <div class="secret-line" id="secret-line">今年冬天，很开心是你</div>
+  </div>
+
+  <audio id="bgm-audio" src="./bgm-sister.mp3" autoplay loop preload="auto" playsinline></audio>
+
+  <!-- 底部极简毛玻璃 2 按钮：钢琴曲 + 换色 -->
+  <div id="control-dock">
+    <button type="button" class="dock-btn" id="btn-music" aria-label="钢琴曲">
+      <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span id="btn-music-label">钢琴曲</span>
+    </button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button type="button" class="dock-btn" id="btn-theme" aria-label="换色">
+      <span class="theme-orb" aria-hidden="true"></span>
+      <span>换色</span>
+    </button>
   </div>
 
   <script>
@@ -437,6 +560,8 @@
       else if (reqTheme === 'yellow' || reqTheme === 'gold' || reqTheme === '4') targetThemeIndex = 3;
       else if (reqTheme === 'pink' || reqTheme === 'sakura' || reqTheme === '5') targetThemeIndex = 4;
 
+      const THEME_ORBS = ['#72caff', '#4fe0a6', '#d87cff', '#ffd052', '#ff96c0'];
+
       function applyGreetingTheme(theme) {
         const root = document.documentElement.style;
         root.setProperty('--title-color', theme.css.title);
@@ -444,6 +569,10 @@
         root.setProperty('--title-glow-1', theme.css.glow1);
         root.setProperty('--title-glow-2', theme.css.glow2);
         root.setProperty('--line-color', theme.css.line);
+        const idx = THEMES.indexOf(theme);
+        if (idx >= 0) {
+          root.setProperty('--theme-orb', THEME_ORBS[idx]);
+        }
       }
 
       // 当前插值主题（用于平滑换色过渡）
@@ -470,146 +599,169 @@
       }
 
       // =========================================================================
-      // 3. 离线 Web Audio 冰晶八音盒与星铃音效引擎（零外部音频文件）
+      // 3. 真实钢琴曲 MP3 背景音乐引擎（复用 ./bgm-sister.mp3，平滑淡入淡出 + 手机全兼容）
       // =========================================================================
+      const controlDockEl = document.getElementById('control-dock');
+      if (params.get('record') === '1' && controlDockEl) {
+        controlDockEl.classList.add('dock-hidden');
+      }
+
       const SoundEngine = (function () {
-        let ctx = null;
-        let master = null;
-        let delayNode = null;
-        let feedbackGain = null;
+        const audioEl = document.getElementById('bgm-audio');
+        const musicBtnEl = document.getElementById('btn-music');
+        const musicLabelEl = document.getElementById('btn-music-label');
+        const isRecordMode = params.get('record') === '1';
         let enabled = false;
-        let noteTimer = null;
-        let noteIdx = 0;
+        let userPaused = false;
+        let fadeRaf = null;
+        let unlockBound = false;
 
-        // 空灵冬日八音盒音阶（D大调 / Lydian 晶莹感）
-        const melody = [
-          587.33, 739.99, 880.00, 1174.66, 1108.73, 880.00, 739.99, 659.25,
-          587.33, 880.00, 1174.66, 1318.51, 1174.66, 987.77, 880.00, 739.99,
-          493.88, 739.99, 987.77, 1174.66, 1108.73, 987.77, 880.00, 739.99,
-          659.25, 880.00, 1108.73, 1318.51, 1479.98, 1174.66, 880.00, 0
-        ];
-
-        function ensureContext() {
-          if (ctx) {
-            if (ctx.state === 'suspended') {
-              ctx.resume().catch(function () {});
-            }
-            return true;
+        function syncMusicUI() {
+          if (!musicBtnEl) return;
+          musicBtnEl.classList.toggle('active', enabled);
+          if (musicLabelEl) {
+            musicLabelEl.textContent = enabled ? '播放中' : '钢琴曲';
           }
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return false;
-          ctx = new AudioCtx();
+        }
 
-          master = ctx.createGain();
-          master.gain.value = 0.0001;
+        function stopFade() {
+          if (fadeRaf !== null) {
+            cancelAnimationFrame(fadeRaf);
+            fadeRaf = null;
+          }
+        }
 
-          // 柔和空间延迟回声（模拟冰雪礼堂混响）
-          delayNode = ctx.createDelay(1.0);
-          delayNode.delayTime.value = 0.34;
-          feedbackGain = ctx.createGain();
-          feedbackGain.gain.value = 0.32;
+        function fadeVolume(targetVol, durationMs, onDone) {
+          stopFade();
+          if (!audioEl) {
+            if (onDone) onDone();
+            return;
+          }
+          const startVol = audioEl.volume;
+          const startTs = performance.now();
+          function step(now) {
+            const p = Math.min(1, (now - startTs) / Math.max(1, durationMs));
+            try {
+              audioEl.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * p));
+            } catch (_) {}
+            if (p < 1) {
+              fadeRaf = requestAnimationFrame(step);
+            } else {
+              fadeRaf = null;
+              if (onDone) onDone();
+            }
+          }
+          fadeRaf = requestAnimationFrame(step);
+        }
 
-          const filter = ctx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.value = 2800;
+        function unbindFirstGestureUnlock() {
+          if (!unlockBound) return;
+          unlockBound = false;
+          window.removeEventListener('touchstart', onFirstGesture, true);
+          window.removeEventListener('pointerdown', onFirstGesture, true);
+          window.removeEventListener('click', onFirstGesture, true);
+          window.removeEventListener('keydown', onFirstGesture, true);
+        }
 
-          master.connect(ctx.destination);
-          master.connect(delayNode);
-          delayNode.connect(filter);
-          filter.connect(feedbackGain);
-          feedbackGain.connect(delayNode);
-          filter.connect(ctx.destination);
+        function onFirstGesture(e) {
+          if (userPaused || enabled || isRecordMode) {
+            unbindFirstGestureUnlock();
+            return;
+          }
+          // 如果用户第一下点的就是音乐按钮本身，交给按钮 click 处理以免重复切换
+          if (e && e.target && musicBtnEl && (e.target === musicBtnEl || musicBtnEl.contains(e.target))) {
+            unbindFirstGestureUnlock();
+            return;
+          }
+          startPlay(true);
+        }
+
+        function bindFirstGestureUnlock() {
+          if (unlockBound || userPaused || isRecordMode) return;
+          unlockBound = true;
+          window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
+          window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+          window.addEventListener('click', onFirstGesture, { capture: true });
+          window.addEventListener('keydown', onFirstGesture, { capture: true });
+        }
+
+        function startPlay(isAuto) {
+          if (!audioEl) return false;
+          if (isAuto && (userPaused || isRecordMode)) return false;
+          stopFade();
+          try { audioEl.volume = 0.02; } catch (_) {}
+          const playPromise = audioEl.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(function () {
+              enabled = true;
+              unbindFirstGestureUnlock();
+              syncMusicUI();
+              fadeVolume(0.88, 700);
+            }).catch(function () {
+              enabled = false;
+              syncMusicUI();
+              if (isAuto && !userPaused) {
+                bindFirstGestureUnlock();
+              }
+            });
+          } else {
+            enabled = true;
+            unbindFirstGestureUnlock();
+            syncMusicUI();
+            fadeVolume(0.88, 700);
+          }
           return true;
         }
 
-        function playBell(freq, gainVal, dur) {
-          if (!ctx || !enabled || freq <= 0) return;
-          const now = ctx.currentTime;
-
-          const osc1 = ctx.createOscillator();
-          const osc2 = ctx.createOscillator();
-          const env = ctx.createGain();
-
-          osc1.type = 'sine';
-          osc1.frequency.setValueAtTime(freq, now);
-
-          // 泛音（冰晶质感）
-          osc2.type = 'triangle';
-          osc2.frequency.setValueAtTime(freq * 2.0, now);
-
-          const overtoneGain = ctx.createGain();
-          overtoneGain.gain.setValueAtTime(0.16, now);
-          overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.45);
-
-          env.gain.setValueAtTime(0.0001, now);
-          env.gain.linearRampToValueAtTime(gainVal, now + 0.015);
-          env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-          osc1.connect(env);
-          osc2.connect(overtoneGain);
-          overtoneGain.connect(env);
-          env.connect(master);
-
-          osc1.start(now);
-          osc2.start(now);
-          osc1.stop(now + dur + 0.05);
-          osc2.stop(now + dur + 0.05);
+        if (audioEl) {
+          audioEl.addEventListener('play', function () {
+            enabled = true;
+            unbindFirstGestureUnlock();
+            syncMusicUI();
+          });
+          audioEl.addEventListener('pause', function () {
+            enabled = false;
+            syncMusicUI();
+          });
         }
 
-        function scheduleMelody() {
-          if (!enabled) return;
-          const freq = melody[noteIdx % melody.length];
-          noteIdx++;
-          if (freq > 0) {
-            playBell(freq, 0.14, 1.9);
-            if (noteIdx % 4 === 1) {
-              playBell(freq * 0.5, 0.07, 2.8);
-            }
+        // 1. 微信内置浏览器自动播放钩子（微信内打开链接直接出声，无需触屏）
+        document.addEventListener('WeixinJSBridgeReady', function () {
+          if (!enabled && !userPaused && !isRecordMode) {
+            startPlay(true);
           }
-          noteTimer = setTimeout(scheduleMelody, 470);
+        }, false);
+
+        // 2. 进页立即尝试自动播放；若浏览器策略拦截，则无缝挂载首次轻触解锁
+        if (!isRecordMode) {
+          setTimeout(function () {
+            if (!enabled && !userPaused) {
+              startPlay(true);
+            }
+          }, 120);
         }
 
         return {
           get enabled() { return enabled; },
           toggle() {
-            if (!ensureContext()) return false;
-            enabled = !enabled;
-            const now = ctx.currentTime;
-            if (enabled) {
-              master.gain.cancelScheduledValues(now);
-              master.gain.setTargetAtTime(0.42, now, 0.15);
-              this.playShimmer(true);
-              if (!noteTimer) scheduleMelody();
+            if (!audioEl) return false;
+            stopFade();
+            if (!enabled) {
+              userPaused = false;
+              startPlay(false);
             } else {
-              master.gain.cancelScheduledValues(now);
-              master.gain.setTargetAtTime(0.0001, now, 0.12);
-              if (noteTimer) {
-                clearTimeout(noteTimer);
-                noteTimer = null;
-              }
+              userPaused = true;
+              unbindFirstGestureUnlock();
+              enabled = false;
+              syncMusicUI();
+              fadeVolume(0.0, 380, function () {
+                if (!enabled) audioEl.pause();
+              });
             }
             return enabled;
           },
-          playShimmer(rising) {
-            if (!enabled || !ctx) return;
-            const chord = rising
-              ? [880, 1174.66, 1479.98, 1760, 2349.32]
-              : [1760, 1479.98, 1174.66, 880, 739.99];
-            chord.forEach(function (f, idx) {
-              setTimeout(function () {
-                playBell(f, 0.08, 1.3);
-              }, idx * 55);
-            });
-          },
-          playFirework() {
-            if (!enabled || !ctx) return;
-            const tones = [1318.51, 1760, 2093.0, 2637.02];
-            tones.forEach(function (f, idx) {
-              setTimeout(function () {
-                playBell(f * (0.98 + Math.random() * 0.04), 0.05, 1.1);
-              }, idx * 35);
-            });
-          }
+          playShimmer() {},
+          playFirework() {}
         };
       })();
 
@@ -2011,6 +2163,20 @@
 
       function switchTheme() {
         setTheme(targetThemeIndex + 1);
+      }
+
+      // 底部极简 2 按钮事件绑定（阻止冒泡以免误触发画布单击/长按）
+      document.getElementById('btn-music').addEventListener('click', function (e) {
+        e.stopPropagation();
+        SoundEngine.toggle();
+      });
+      document.getElementById('btn-theme').addEventListener('click', function (e) {
+        e.stopPropagation();
+        switchTheme();
+      });
+      if (controlDockEl) {
+        controlDockEl.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+        controlDockEl.addEventListener('mousedown', function (e) { e.stopPropagation(); });
       }
 
       function toggleScatter() {
